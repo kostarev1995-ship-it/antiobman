@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>АНТИОБМАН — помощник v2.17 тестовая</title>
+<style>
+:root{--bg:#f7f5f0;--ink:#242424;--muted:#6b6862;--line:#e6e0d7;--orange:#d97706;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Arial}main{max-width:820px;margin:auto;padding:24px 16px 50px}.brand{color:var(--orange);font-weight:800;letter-spacing:.15em;font-size:13px}h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:10px 0}.lead{color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin:18px 0;box-shadow:0 10px 28px #251b100d}h2{margin:0 0 12px;font-size:21px}label{display:block;font-weight:650;margin:14px 0 6px}select,textarea{width:100%;padding:12px;border:1px solid #d8d1c7;border-radius:10px;font:inherit;background:white;color:var(--ink)}select option{color:#242424;background-color:#ffffff}textarea{min-height:130px;resize:vertical}.hint{font-size:13px;color:var(--muted)}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.checks label{font-weight:500;border:1px solid var(--line);border-radius:9px;padding:9px;margin:0}.checks input{accent-color:var(--orange)}button{min-height:44px;padding:13px 18px;border:0;border-radius:10px;background:#242424;color:white;font:inherit;font-weight:700;margin-top:16px;cursor:pointer}.secondary{background:#eee9e0;color:#242424;margin-left:7px}.result{display:none}.badge{display:inline-block;padding:5px 10px;border-radius:30px;font-weight:800;font-size:13px}.critical{background:#ffeded;color:#a51d17}.high{background:#fff0dc;color:#8a4b00}.medium{background:#fff8d9;color:#725b00}.low{background:#eaf7ef;color:#18794e}.notice{padding:12px;background:#fff2df;border-left:4px solid var(--orange);border-radius:8px}.notice.red{background:#ffeded;border-color:var(--red)}li{margin:6px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}@media(max-width:520px){.card{padding:16px}.checks{grid-template-columns:1fr}button{width:100%}.secondary{margin-left:0}}
+
+.back-menu{display:inline-flex;align-items:center;gap:8px;background:#eee9e0;color:#242424;border:1px solid #ded6ca;margin:0 0 16px;padding:11px 15px}
+.back-menu:hover{background:#e7dfd3}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:88px;margin:0;padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:13px;box-shadow:none}
+.menu-choice:hover{border-color:var(--orange);background:#fffaf3}
+.menu-choice small{display:block;color:var(--muted);font-weight:400;line-height:1.4;margin-top:4px}
+.menu-icon{font-size:25px;flex:0 0 34px;text-align:center}
+.menu-test{grid-column:1/-1;min-height:60px;background:#f2eee7}
+@media(max-width:600px){.menu-grid{grid-template-columns:1fr}.menu-test{grid-column:auto}}
+
+.back-menu{display:inline-flex;align-items:center;gap:8px;background:#eee9e0;color:#242424;border:1px solid #ded6ca;margin:0 0 16px;padding:11px 15px}.back-menu:hover{background:#e7dfd3}
+.special-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.special-grid label{font-weight:500;border:1px solid var(--line);border-radius:9px;padding:9px;margin:0}.special-result{padding:14px;border-radius:10px;background:#fff2df;border-left:4px solid var(--orange);margin-top:14px}.special-result.safe{background:#eaf7ef;border-color:#18794e}.special-result.danger{background:#ffeded;border-color:var(--red)}
+
+/* v2.17: улучшенная доступность и мобильная компоновка */
+:focus-visible{outline:3px solid #d97706;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.card{min-width:0}
+input,select,textarea,button{max-width:100%}
+#testSummary{padding:12px;border-radius:10px;background:#f7f5f0}
+#testResults{padding-left:24px}
+#testResults li{overflow-wrap:anywhere}
+.test-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.test-tools button{margin:8px 0 0}
+.test-note{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfaf7}
+@media(max-width:600px){main{padding:12px 10px 32px}.card{padding:15px;margin:12px 0}h1{font-size:clamp(28px,9vw,38px)}h2{font-size:19px}.checks,.special-grid,.menu-grid{grid-template-columns:1fr}.menu-test{grid-column:auto}button{width:100%;margin-left:0}.test-tools{display:grid;grid-template-columns:1fr}.test-tools button{width:100%}textarea{min-height:116px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><main>
+
+<section id="homeMenu" class="card">
+  <div style="text-align:center;padding:8px 0 14px">
+    <div class="brand">ЦИФРОВАЯ БЕЗОПАСНОСТЬ</div>
+    <h1 style="font-size:clamp(30px,6vw,42px)">АНТИОБМАН</h1>
+    <p class="lead">Проверь, прежде чем доверять</p>
+    <p class="hint">Выбери ситуацию — помощник откроет подходящий раздел.</p>
+  </div>
+  <div class="menu-grid">
+    <button type="button" class="menu-choice" onclick="openModule('payment')">
+      <span class="menu-icon">🛒</span><span><b>1. Проверка перед оплатой</b><small>Покупки, продажи, объявления, доставка и предоплата.</small></span>
+    </button>
+    <button type="button" class="menu-choice" onclick="openModule('work')">
+      <span class="menu-icon">💼</span><span><b>2. Проверка работодателя</b><small>Вакансии, собеседования, договоры, документы и зарплата.</small></span>
+    </button>
+    <button type="button" class="menu-choice" onclick="openModule('links')">
+      <span class="menu-icon">🔗</span><span><b>3. Проверка ссылок и сообщений</b><small>Фишинг, QR-коды, письма, звонки и поддельные сайты.</small></span>
+    </button>
+    <button type="button" class="menu-choice" onclick="openModule('bank')">
+      <span class="menu-icon">🏦</span><span><b>4. Проверка переводов и банковских операций</b><small>Неожиданные поступления, списания и возвраты.</small></span>
+    </button>
+    <button type="button" class="menu-choice" onclick="openModule('emergency')">
+      <span class="menu-icon">🛡️</span><span><b>5. Экстренная помощь</b><small>Передал код, потерял деньги, установил удалённый доступ или столкнулся с угрозами.</small></span>
+    </button>
+    <button type="button" class="menu-choice menu-test" onclick="openModule('tests')">
+      <span class="menu-icon">✓</span><span><b>Техническая самопроверка</b><small>Запуск контрольных тестов программы.</small></span>
+    </button>
+  </div>
+  <p class="hint" style="text-align:center;margin-top:16px">Проверь. Подумай. Не переводи деньги под давлением.</p>
+</section>
+<section id="moduleNotice" class="card" style="display:none" aria-live="polite">
+  <h2 id="moduleTitle">Раздел</h2>
+  <p id="moduleDescription"></p>
+  <div class="notice" id="moduleStatus"></div>
+  <button type="button" class="secondary" onclick="showHome()">← На главную</button>
+</section>
+<section id="workApp" class="card" style="display:none">
+<button type="button" class="back-menu" onclick="showHome()">← В главное меню</button>
+<div class="brand">АНТИОБМАН · ПРОВЕРКА РАБОТЫ</div>
+<h1>Проверка работодателя</h1>
+<p class="lead">Опиши вакансию, общение с работодателем, документы или условия выплаты. Модуль оценивает описанные признаки, но не проверяет компанию и не подтверждает её надёжность.</p>
+<section class="card">
+<label for="workStage">На каком этапе ты находишься?</label>
+<select id="workStage">
+<option value="search">Только изучаю вакансию / общаюсь</option>
+<option value="interview">Прошёл(ла) собеседование, обсуждаем условия</option>
+<option value="offer">Получил(а) предложение о работе</option>
+<option value="contract">Оформляю договор / уже оформлен(а)</option>
+<option value="working">Уже работаю</option>
+</select>
+<label for="workStory">Что произошло?</label>
+<textarea id="workStory" maxlength="5000" placeholder="Например: прошёл собеседование, работодатель объяснил график и зарплату, попросил реквизиты для перечисления зарплаты..."></textarea>
+<p class="hint">Не вводи сюда номера карт, паспортные данные, пароли или коды. Достаточно описать, что именно у тебя попросили.</p>
+<label>Что уже произошло?</label>
+<div class="checks">
+<label><input type="checkbox" id="workPaid"> Заплатил(а) за вакансию, оформление или обучение</label>
+<label><input type="checkbox" id="workCard"> Передал(а) реквизиты банковской карты / счёта</label>
+<label><input type="checkbox" id="workSecret"> Передал(а) CVV/CVC, PIN, пароль или код</label>
+<label><input type="checkbox" id="workDocs"> Отправил(а) фото паспорта или документы</label>
+<label><input type="checkbox" id="workLink"> Перешёл(ла) по ссылке работодателя</label>
+<label><input type="checkbox" id="workEntered"> Ввёл(а) данные на странице по ссылке</label>
+<label><input type="checkbox" id="workRemote"> Установил(а) программу удалённого доступа</label>
+<label><input type="checkbox" id="workTransfer"> Получал(а) или переводил(а) деньги через свой счёт</label>
+<label><input type="checkbox" id="workDebit"> Деньги списались без моего согласия</label>
+<label><input type="checkbox" id="workThreat"> Мне угрожают или оказывают давление</label>
+</div>
+<button type="button" id="workGo" onclick="analyzeWork()">Проверить работодателя</button>
+<button type="button" class="secondary" onclick="clearWork()">Очистить</button>
+</section>
+<section class="card result" id="workResult" aria-live="polite">
+<span id="workBadge" class="badge medium">Результат</span>
+<h2 id="workHeading">Результат проверки</h2>
+<p id="workSummary"></p>
+<h3>Что настораживает</h3><ul id="workSignals"></ul>
+<h3>Что сделать сейчас</h3><ol id="workActions"></ol>
+<div id="workUrgent" class="notice"></div>
+<p class="hint">Это предварительная оценка по описанию, а не проверка юридического лица, вакансии или договора. Отсутствие тревожных признаков не гарантирует безопасность.</p>
+</section>
+<section class="card">
+<h2>Как самостоятельно проверить работодателя</h2>
+<ol>
+<li>Уточни полное юридическое название организации, ИНН/ОГРН и адрес.</li>
+<li>Найди сведения о компании самостоятельно через официальные государственные реестры, а не по ссылке из переписки.</li>
+<li>Сверь телефон, сайт и почту с независимыми источниками. Сам по себе красивый сайт или отзывы не подтверждают надёжность.</li>
+<li>До согласия на работу выясни обязанности, график, место работы, размер и порядок выплаты зарплаты, оформление и материальную ответственность.</li>
+<li>Документы для трудоустройства передавай по понятному официальному каналу и после проверки работодателя и цели запроса.</li>
+</ol>
+<div class="notice">Для получения зарплаты не нужны CVV/CVC, PIN, пароль от банка или одноразовые коды. Не соглашайся принимать и пересылать чужие деньги через свой счёт.</div>
+</section>
+</section>
+
+
+<section id="linksApp" class="card" style="display:none">
+<button type="button" class="back-menu" onclick="showHome()">← В главное меню</button>
+<div class="brand">АНТИОБМАН · ПРОВЕРКА ССЫЛОК</div><h1>Проверка ссылок и сообщений</h1>
+<p class="lead">Опиши сообщение, звонок, ссылку или QR-код. Не вставляй саму ссылку, пароли, коды и персональные данные.</p>
+<div class="card"><label for="linksStory">Что произошло?</label><textarea id="linksStory" maxlength="4000" placeholder="Например: пришло SMS о доставке, просят оплатить небольшую пошлину по ссылке..."></textarea>
+<div class="special-grid">
+<label><input type="checkbox" id="linkUnexpected"> Сообщение или ссылка пришли неожиданно</label>
+<label><input type="checkbox" id="linkUrgent"> Торопят или угрожают блокировкой/штрафом</label>
+<label><input type="checkbox" id="linkCredentials"> Просят пароль, код, данные карты или документа</label>
+<label><input type="checkbox" id="linkDownload"> Предлагают скачать файл или установить приложение</label>
+<label><input type="checkbox" id="linkOpened"> Я уже открыл(а) ссылку/QR-код</label>
+<label><input type="checkbox" id="linkEntered"> Я уже ввёл(а) данные на странице или запустил(а) файл</label>
+</div><button type="button" onclick="analyzeSpecial('links')">Проверить сообщение</button><button type="button" class="secondary" onclick="clearSpecial('links')">Очистить</button><div id="linksResult" class="special-result" style="display:none" aria-live="polite"></div></div>
+<div class="notice">Помощник оценивает описание и отмеченные признаки локально: он не открывает URL, не проверяет домен в интернете и не сканирует файлы/QR-коды. Не открывай неожиданные ссылки повторно. HTTPS и значок замка не подтверждают честность сайта. Для проверки организации самостоятельно найди её официальный сайт или приложение.</div>
+</section>
+<section id="bankApp" class="card" style="display:none">
+<button type="button" class="back-menu" onclick="showHome()">← В главное меню</button>
+<div class="brand">АНТИОБМАН · БАНКОВСКИЕ ОПЕРАЦИИ</div><h1>Проверка переводов и банковских операций</h1>
+<p class="lead">Выбери, что произошло. Не указывай номера карт, счетов, телефоны и другие реквизиты.</p>
+<div class="card"><label for="bankStory">Опиши операцию</label><textarea id="bankStory" maxlength="4000" placeholder="Например: на карту поступили деньги от незнакомца, он просит вернуть их на другой номер карты..."></textarea>
+<div class="special-grid">
+<label><input type="checkbox" id="bankUnexpected"> Неожиданно поступили деньги</label>
+<label><input type="checkbox" id="bankReturn"> Просят вернуть деньги на другие реквизиты</label>
+<label><input type="checkbox" id="bankSafe"> Говорят перевести деньги на «безопасный счёт»</label>
+<label><input type="checkbox" id="bankCode"> Просят код, PIN, CVV/CVC или пароль</label>
+<label><input type="checkbox" id="bankDebit"> Есть незнакомое списание</label>
+<label><input type="checkbox" id="bankRemote"> Просят установить удалённый доступ</label>
+</div><button type="button" onclick="analyzeSpecial('bank')">Проверить операцию</button><button type="button" class="secondary" onclick="clearSpecial('bank')">Очистить</button><div id="bankResult" class="special-result" style="display:none" aria-live="polite"></div></div>
+<div class="notice">Не возвращай неожиданный перевод самостоятельно на реквизиты, которые прислал незнакомец. Свяжись с банком по официальному каналу и попроси провести проверку и возврат по его процедуре.</div>
+</section>
+<section id="emergencyApp" class="card" style="display:none">
+<button type="button" class="back-menu" onclick="showHome()">← В главное меню</button>
+<div class="brand">АНТИОБМАН · СРОЧНЫЕ ДЕЙСТВИЯ</div><h1>Экстренная помощь</h1>
+<p class="lead">Отметь, что уже произошло. Помощник покажет первоочередные действия.</p>
+<div class="card"><div class="special-grid">
+<label><input type="checkbox" id="emMoney"> Деньги уже списались или переведены</label>
+<label><input type="checkbox" id="emCode"> Я сообщил(а) код, пароль, PIN или CVV/CVC</label>
+<label><input type="checkbox" id="emRemote"> Установил(а) программу удалённого доступа</label>
+<label><input type="checkbox" id="emDocs"> Отправил(а) паспорт или фото документа</label>
+<label><input type="checkbox" id="emAccount"> Потерял(а) доступ к аккаунту</label>
+<label><input type="checkbox" id="emThreat"> Мне угрожают или шантажируют</label>
+</div><button type="button" onclick="analyzeSpecial('emergency')">Показать порядок действий</button><button type="button" class="secondary" onclick="clearSpecial('emergency')">Сбросить отметки</button><div id="emergencyResult" class="special-result" style="display:none" aria-live="polite"></div></div>
+<div class="notice">Если есть непосредственная угроза жизни или физической безопасности, обратись в местную экстренную службу. Если затронуты деньги или банковские данные — сначала свяжись с банком по официальному номеру.</div>
+</section>
+
+<div id="legacyApp" style="display:none">
+<button type="button" class="back-menu" onclick="showHome()">← В главное меню</button>
+<div class="brand">АНТИОБМАН · МОДУЛЬ ПРОВЕРКИ</div><h1>Проверка перед оплатой</h1><p class="lead">Опиши покупку или продажу обычными словами. Этот модуль предназначен для проверки сделок и оплаты товаров или услуг. Обработка выполняется локально в браузере: текст не отправляется на сервер.</p>
+<section class="card"><h2>Проверка ситуации</h2>
+<label for="category">Категория</label><p class="hint">Выбери наиболее подходящий вариант. Если не уверен(а), оставь «Не уверен(а) / другое».</p><select id="category" aria-label="Выберите категорию ситуации"><option value="other">Не уверен(а) / другое</option><option>Покупка или продажа, Avito, доставка</option><option>Звонок от банка, полиции или госоргана</option><option>Ссылка, QR-код, сообщение или файл</option><option>Банковская карта, перевод или инвестиции</option><option>Аккаунт, пароль или личные данные</option><option>Недвижимость, аренда или бронирование</option><option>Знакомства, переписка или шантаж</option></select>
+<label for="story">Что произошло?</label><textarea id="story" maxlength="5000" placeholder="Например: покупатель прислал ссылку, чтобы получить оплату, и просит ввести данные карты."></textarea><p class="hint">Не вводи номера карт, CVV/CVC, PIN, пароли, коды из SMS, паспортные данные или seed-фразы.</p>
+<label>Что ты уже сделал(а)?</label><div class="checks">
+<label><input type="checkbox" id="opened"> Открыл(а) ссылку или QR-код</label><label><input type="checkbox" id="entered"> Ввёл(а) данные на сайте</label><label><input type="checkbox" id="code"> Сообщил(а) код или пароль</label><label><input type="checkbox" id="paid"> Перевёл(а) деньги / оплатил(а)</label><label><input type="checkbox" id="debit"> Деньги списались без моего согласия</label><label><input type="checkbox" id="remote"> Установил(а) удалённый доступ</label><label><input type="checkbox" id="docs"> Отправил(а) фото документа</label><label><input type="checkbox" id="threat"> Мне угрожают или шантажируют</label><label><input type="checkbox" id="unexpected"> На карту поступили неожиданные деньги</label><label><input type="checkbox" id="deposit"> Просят внести деньги, чтобы получить заработок</label></div>
+<button id="go">Проверить ситуацию</button><button class="secondary" id="clear">Очистить</button></section>
+<section class="card result" id="result" aria-live="polite"><span id="badge" class="badge medium">Повышенный риск</span><h2 id="heading">Результат</h2><p id="summary"></p><h3>Что настораживает</h3><ul id="signals"></ul><h3>Что сделать сейчас</h3><ol id="actions"></ol><div id="urgent" class="notice"></div><h3>Возможные сценарии из базы</h3><p id="matches"></p><p class="hint">Это предварительная оценка по локальным правилам, а не проверка сайта, объявления или личности. Результат не доказывает мошенничество и не гарантирует безопасность. Если сомневаешься — останови операцию и проверь информацию через официальный канал.</p></section>
+<section class="card result" id="followup" aria-live="polite">
+<h2>Уточним ситуацию</h2>
+<p id="followQuestion"></p>
+<div id="followOptions" class="checks"></div>
+<button id="followGo" type="button">Продолжить</button>
+<div id="followAnswer" style="display:none;margin-top:16px">
+<h3>Что делать в твоём случае</h3>
+<ol id="followActions"></ol>
+<div id="followNotice" class="notice"></div>
+</div>
+</section>
+
+<section class="card" id="selftest">
+<h2>Самопроверка помощника</h2>
+<div class="test-note"><b>Автоматическая проверка</b><br><span class="hint">Запусти тесты — помощник сам проверит типовые сценарии и покажет только ошибки. Отчёт можно сохранить в TXT и прислать без скриншотов.</span></div>
+<div class="test-tools"><button id="runTests" type="button" onclick="runDiagnosticTests()">Запустить все тесты</button><button id="downloadReport" type="button" class="secondary" disabled>Скачать отчёт TXT</button></div>
+<div id="testSummary" style="margin-top:14px" aria-live="polite">Тесты ещё не запускались.</div>
+<ol id="testResults"></ol>
+</section>
+
+</div><div class="footer">АНТИОБМАН · Локальный интерактивный помощник v2.17 · Оценка не заменяет проверку специалистом</div><p class="hint" style="margin-top:24px">Версия 2.17 — улучшена адаптация интерфейса для смартфонов, добавлены подсказки к тестированию и выгрузка автоматического отчёта. Оценка предварительная и не заменяет проверку сделки.</p></main>
+<script>
+const $=id=>document.getElementById(id), checked=id=>$(id).checked;
+
+function hideAllModules(){
+ ["homeMenu","moduleNotice","legacyApp","workApp","linksApp","bankApp","emergencyApp"].forEach(id=>$(id).style.display="none");
+}
+function showHome(){hideAllModules();$("homeMenu").style.display="block";window.scrollTo({top:0,behavior:"smooth"});}
+function openModule(which){
+ hideAllModules();
+ const map={work:"workApp",payment:"legacyApp",links:"linksApp",bank:"bankApp",emergency:"emergencyApp"};
+ if(which==="tests"){$("legacyApp").style.display="block";$('selftest').scrollIntoView({behavior:"smooth"});return;}
+ if(map[which]){
+  $(map[which]).style.display="block";
+  if(which==="work")clearWork();
+  if(which==="payment"){$("category").value="Покупка или продажа, Avito, доставка";$('story').value="";$('result').style.display="none";$('followup').style.display="none";$('followAnswer').style.display="none";}
+  $(map[which]).scrollIntoView({behavior:"smooth"});return;
+ }
+ showHome();
+}
+
+// Версия 2.2: точнее распознаёт отрицания в перечислениях.
+const rules=[
+[1,"Поддельная ссылка для получения оплаты",/ссылк.{0,45}(получить оплат|получени[ея] денег|ввести.{0,20}карт|оплатить заказ)|(?:получить оплат|получени[ея] денег).{0,45}ссылк/i],
+[2,"Поддельная доставка",/доставк|курьер|посылк/i],[3,"Фальшивый чек",/чек|квитанц|скриншот.{0,20}оплат/i],
+[4,"Ложная переплата",/переплат|лишн.{0,20}перев/i],[5,"Несуществующий товар и предоплата",/(?<!не )предоплат|задат|товар.{0,25}не отправ/i],
+[6,"Поддельная страница входа",/страниц.{0,20}вход|подтверд.{0,20}аккаунт/i],[7,"Поддельный QR-код",/qr|куар|кьюар/i],
+[8,"Поддельное уведомление о посылке",/уведомлен.{0,20}посыл/i],[9,"Ложная блокировка аккаунта",/блокировк.{0,20}аккаунт/i],
+[10,"Вредоносный файл",/файл|архив|apk|скачат/i],[11,"Звонок от имени банка",/звон.{0,20}банк|сотрудник.{0,20}банк/i],
+[12,"Безопасный счёт",/безопасн.{0,20}сч[её]т/i],[13,"Подмена номера",/подмен.{0,20}номер/i],
+[14,"Звонок от имени полиции или спецслужб",/полици|фсб|мвд|следователь/i],[15,"Имитация голоса родственника",/голос.{0,20}родствен|сын.{0,20}бед/i],
+[16,"Взломанный аккаунт знакомого",/знаком.{0,20}просит.{0,20}деньг|друг.{0,20}занять/i],[17,"Фальшивый розыгрыш",/розыгрыш|выигрыш|приз.{0,20}получ/i],
+[18,"Поддельная поддержка",/поддержк.{0,20}просит|оператор.{0,20}код/i],[19,"Фальшивый благотворительный сбор",/благотвор|сбор.{0,20}деньг/i],
+[20,"Поддельный аккаунт известного человека",/знаменит|известн.{0,20}человек/i],[21,"Запрос одноразового кода",/код.{0,35}(смс|сообщ|подтвержд|личност)|подтверд.{0,35}(код|личност)|одноразов.{0,20}код/i],
+[22,"Кража аккаунта",/восстановлен.{0,20}доступ|вернуть.{0,20}аккаунт/i],[23,"Сбор паспортных данных",/паспорт|фото.{0,20}документ/i],
+[24,"Подмена SIM-карты",/сим.?карт|пропала.{0,20}связь|нет.{0,20}сети/i],[25,"Поддельный документ",/доверенност|поддельн.{0,20}документ/i],
+[26,"Неожиданный перевод",/неожидан.{0,20}перевод|ошибочн.{0,20}перевод|пришли.{0,20}деньги/i],
+[27,"Перевод через карту пользователя",/через.{0,20}мою.{0,20}карт|обналич|прими.{0,20}деньги/i],
+[28,"Поддельная инвестиционная платформа",/инвестиц|платформ.{0,20}доход/i],[29,"Финансовая пирамида",/гарантир.{0,20}доход|пирами|приведи.{0,20}людей/i],
+[30,"Мошенничество с криптовалютой",/крипт|кошел[её]к|seed phrase|сид.?фраз/i],[31,"Оплата за трудоустройство",/оплат.{0,20}(ваканси|трудоустройств)|плата.{0,20}за.{0,20}работ/i],
+[32,"Фальшивое удалённое задание или платный вывод заработка",/лайк|выкуп.{0,20}товар|задани.{0,20}заработ|заработ.{0,35}(комисс|вывод)|комисс.{0,35}(вывод|заработ)|оплат.{0,35}комисс.{0,35}вывод|вывод.{0,35}средств.{0,35}комисс/i],[33,"Вакансия с использованием банковской карты",/карта.{0,20}работодатель|перевод.{0,20}работодатель/i],
+[34,"Обучение с ложной гарантией работы",/обучени.{0,25}гаранти.{0,20}работ/i],[35,"Заработок на инвестициях работодателя",/работ.{0,25}инвестиц|заработ.{0,25}влож/i],
+[36,"Несуществующая квартира в аренду",/аренд.{0,25}квартир|залог.{0,25}квартир/i],[37,"Поддельная бронь гостиницы",/брон.{0,25}гостиниц|отел.{0,25}оплат/i],
+[38,"Несуществующие билеты",/билет.{0,25}куп|авиабилет/i],[39,"Поддельный мастер или сервис",/мастер.{0,20}предоплат|ремонт.{0,20}перев/i],
+[40,"Фальшивый возврат денег",/возврат.{0,20}денег|вернуть.{0,20}оплат/i],[41,"Романтическое мошенничество",/познаком|отношени|любим.{0,20}просит.{0,20}деньг/i],
+[42,"Шантаж личными фотографиями",/шантаж|интимн.{0,20}фото/i],[43,"Фальшивый родственник",/родственник.{0,20}пишет|мама.{0,20}нов.{0,20}номер/i],
+[44,"Поддельная история болезни",/болезн.{0,20}сбор|срочн.{0,20}операц/i],[45,"Продажа решения личной проблемы",/решить.{0,20}проблем.{0,20}деньг/i],
+[46,"Обещание вернуть украденные деньги",/вернуть.{0,20}украден|возврат.{0,20}похищен/i],[47,"Поддельная юридическая помощь",/юрист.{0,20}гарант|юридическ.{0,20}помощ.{0,20}вернут/i],
+[48,"Фальшивый сервис проверки автомобиля",/провер.{0,20}автомобил|отч[её]т.{0,20}авто/i],[49,"Поддельное уведомление о штрафе",/штраф|задолжен.{0,20}ссылк/i],
+[50,"Поддельная техподдержка с удалённым доступом",/удал[её]нн.{0,20}доступ|anydesk|teamviewer|rustdesk/i],
+[51,"Перевод общения с Avito во внешний мессенджер",/авито|avito/i.test("" )?/$^/:/(?:покупател|продавц|сделк|объявлен).{0,100}(?:telegram|телеграм|whatsapp|ватсап|вотсап)|(?:telegram|телеграм|whatsapp|ватсап|вотсап).{0,100}(?:авито|avito|покупател|продавц)/i],
+[52,"Поддельная доставка через сторонний сайт",/(?:доставк|курьер|получени[ея] оплат).{0,100}(?:сайт|ссылк|оформить|оплатить)|(?:сайт|ссылк).{0,100}(?:доставк|курьер)/i],
+[53,"QR-код для получения оплаты",/qr|куар|кьюар/i],
+[54,"Схема с переплатой и возвратом разницы",/(?:переплат|лишн.{0,15}сумм|ошибочн.{0,15}больше).{0,100}(?:верн|возврат|разниц)|(?:верн|возврат).{0,100}(?:переплат|разниц)/i],
+[55,"Просьба установить приложение для сделки",/(?:установ|скача).{0,60}(?:приложен|apk|anydesk|teamviewer|rustdesk)|(?:приложен|apk).{0,60}(?:сделк|оплат|доставк)/i],
+[56,"Отказ от безопасного способа сделки",/(?:отказ|не хочет|не соглаша|только).{0,70}(?:безопасн.{0,15}сделк|доставк.{0,15}авито|через авито)|(?:безопасн.{0,15}сделк|доставк.{0,15}авито).{0,70}(?:отказ|не хочет|не соглаша|не буду)/i]
+];
+function renderList(id,items){$(id).replaceChildren(...items.map(t=>{let li=document.createElement("li");li.textContent=t;return li}))}
+function detectCategory(text){
+ const t=text.toLowerCase();
+ // Сначала проверяем более специфичные темы: слово «товар» внутри задания с лайками
+ // не должно ошибочно превращать вакансию в покупку на Avito.
+ if(/работодател|ваканси|удал[её]нн.{0,15}работ|работ.{0,15}интернет|заработ|лайк|задани|зарплат|активац.{0,20}задан|вывод.{0,20}заработ/.test(t)) return "Работа или заработок в интернете";
+ if(/avito|авито|покупател|продавц|товар|доставк|посылк|скидк|предоплат/.test(t)) return "Покупка или продажа, Avito, доставка";
+ if(/банк|карт|перевод|сч[её]т|инвестиц|крипт|плат[её]ж/.test(t)) return "Банковская карта, перевод или инвестиции";
+ if(/звон|полици|мвд|фсб|госуслуг|госорган/.test(t)) return "Звонок от банка, полиции или госоргана";
+ if(/ссылк|qr|куар|сайт|файл|сообщени/.test(t)) return "Ссылка, QR-код, сообщение или файл";
+ if(/паспорт|документ|парол|аккаунт|код из смс|код из sms/.test(t)) return "Аккаунт, пароль или личные данные";
+ if(/аренд|квартир|недвижим|гостиниц|отел|брон/.test(t)) return "Недвижимость, аренда или бронирование";
+ if(/знакомств|переписк|шантаж|угрож|интимн/.test(t)) return "Знакомства, переписка или шантаж";
+ return "Не уверен(а) / другое";
+}
+function analyze(){
+ let story=$("story").value.trim();if(!story){alert("Сначала опиши ситуацию.");$("story").focus();return}
+ let detectedCategory=detectCategory(story);let flags={opened:checked("opened"),entered:checked("entered"),code:checked("code"),paid:checked("paid"),debit:checked("debit"),remote:checked("remote"),docs:checked("docs"),threat:checked("threat"),unexpected:checked("unexpected"),deposit:checked("deposit")},matches=rules.filter(r=>r[2].test(story));
+ // Версия 2.5: отдельная проверка оплаты за трудоустройство; тематические совпадения ограничиваются категорией ситуации.
+ const relevantByTopic={
+  "Работа или заработок в интернете":[21,23,27,31,32,33,34,35,50],
+  "Покупка или продажа, Avito, доставка":[1,2,3,4,5,7,10,17,18,21,26,27,40,50,51,52,53,54,55,56],
+  "Банковская карта, перевод или инвестиции":[11,12,13,21,26,27,28,29,30,32,46],
+  "Звонок от банка, полиции или госоргана":[11,12,13,14,15,18,21,24,49],
+  "Ссылка, QR-код, сообщение или файл":[1,6,7,8,9,10,17,18,21,49,50],
+  "Аккаунт, пароль или личные данные":[6,9,18,21,22,23,24,25,50],
+  "Недвижимость, аренда или бронирование":[36,37,38,40],
+  "Знакомства, переписка или шантаж":[16,19,20,41,42,43,44,45]
+ };
+ if(relevantByTopic[detectedCategory]) matches=matches.filter(r=>relevantByTopic[detectedCategory].includes(r[0]));
+ // Не считать отрицание оплаты/предоплаты требованием денег.
+ const paymentNegated=/(?:предоплат|оплат|депозит|взнос|комисси)[^.!?]{0,45}(?:не требует|не просит|не нужна|не требуется|не нужно)|без предоплат/i.test(story);
+ if(paymentNegated) matches=matches.filter(r=>r[0]!==5 && r[0]!==31);
+  if(flags.unexpected && !matches.some(r=>r[0]===26)) matches.unshift(rules.find(r=>r[0]===26));
+ if(flags.deposit && !matches.some(r=>r[0]===32)) matches.unshift(rules.find(r=>r[0]===32));
+ const codeRequest = /(позвон|звон|сотрудник|представил).{0,100}(код|подтверд.{0,20}личност|смс)|((код|смс).{0,60}(подтверд.{0,20}личност|кредит|звон|сотрудник))|подтверд.{0,30}личност.{0,30}код/i.test(story);
+ if(codeRequest && !flags.code && !matches.some(r=>r[0]===21)) matches.unshift(rules.find(r=>r[0]===21));
+ const combined=(story+" "+$("category").value).toLowerCase();
+ let level="low",signals=[],actions=[],urgent="",score=0;
+ if(/безопасн.{0,20}сч[её]т|назовите.{0,20}код|код.{0,20}из.{0,20}(смс|сообщ)|cvv|cvc|pin|парол.{0,20}сообщ/i.test(story)){score+=4;signals.push("Могут пытаться получить секретные данные или направить перевод на чужие реквизиты.")}
+ if(/срочно|прямо сейчас|немедленно|иначе.{0,20}(блок|штраф|арест)/i.test(story)){score++;signals.push("Есть давление временем или угрозой последствий.")}
+ // Считаем оплатой только явное требование денег от пользователя.
+ // Само описание входящего платежа покупателя («он переведёт деньги мне»)
+ // не является признаком требования предоплаты.
+ const asksPaymentRaw=/(?:предоплат|комисс|доплат)|(?:внес|внести|внесите|пополн|пополнить).{0,35}(?:депозит|взнос|деньг|сумм)|(?:просит|просят|требует|требуют|потребовали|нужно|необходимо|должен|должна|предлагает|предлагают).{0,45}(?:перевести|переводить|оплатить|внести|заплатить).{0,35}(?:деньг|руб|сумм|депозит|комисс|взнос)|(?:перевести|переводить|оплатить|внести|заплатить).{0,35}(?:деньг|руб|сумм|депозит|комисс|взнос).{0,35}(?:для активац|для доступа|для вывода|за трудоустройств|за ваканси)/i.test(story);
+ const paymentNegation=/предоплат.{0,35}(не требует|не просит|не нужна|не требуется)|без предоплат|денег не просят|оплату не требуют|не просит.{0,30}(оплат|предоплат|комисс)|не нужно.{0,25}(платить|оплачивать)/i.test(story);
+ const asksPayment=asksPaymentRaw && !paymentNegation;
+ // Учитываем отрицания: фраза «паспорт и коды не запрашивают» не должна считаться запросом данных.
+ const sensitiveTerms=/(номер банковской карты|данные банковской карты|банковские реквизиты|реквизит.{0,20}карт|паспорт(?:ные данные)?|фото.{0,20}документ|код из смс|cvv|cvc|pin|парол)/ig;
+ function hasPositiveSensitiveRequest(text){
+   const terms=[...text.matchAll(sensitiveTerms)];
+   const negativeAfter=/(?:не|ни|без)\s*(?:запрашивают|требуют|нужны|просит|требуется|нужно|просят|требуется)/i;
+   const negativeBefore=/(?:не|ни|без)\s*(?:просит|просят|запрашивает|запрашивают|требует|требуют|нужно|нужны|требуется)\s*(?:[\\wё-]+\\s*){0,5}$/i;
+   return terms.some(m=>{
+     const start=m.index, end=start+m[0].length;
+     const before=text.slice(Math.max(0,start-90),start);
+     // Отрицание может относиться ко всему перечислению: «паспортные данные,
+     // банковские реквизиты и коды не запрашивают».
+     const sentenceEnd=text.slice(end).search(/[.!?\\n]/);
+     const after=text.slice(end, sentenceEnd<0?Math.min(text.length,end+130):end+Math.min(sentenceEnd,130));
+     const contrast=after.search(/\\bно\\b|\\bоднако\\b/i);
+     const relevantAfter=contrast>=0?after.slice(0,contrast):after;
+     return !negativeBefore.test(before) && !negativeAfter.test(relevantAfter);
+   });
+ }
+ const asksSensitive=hasPositiveSensitiveRequest(story);
+ // Фильтруем сценарии сбора документов и кодов только после определения реального запроса.
+ if(!asksSensitive) matches=matches.filter(r=>r[0]!==23 && r[0]!==21);
+ // QR-код — отдельный канал риска, не называем его автоматически обычной ссылкой.
+ const qrMention=/qr|куар|кьюар/i.test(story);
+ const linkMention=/ссылк|перейти на сайт|внешн.{0,20}сайт/i.test(story);
+ const linkNegated=/(ссылок|ссылки|ссылку).{0,35}(нет|не присылали|не отправляли|не требуется)|нет.{0,20}ссылк/i.test(story);
+ const hasLink=linkMention && !linkNegated;
+ const linkRequestsSensitive=/(?:ссылк|сайт|страниц)[^.!?]{0,100}(?:введ|укаж|заполн|оплат|данн|карт|парол|регистрац)|(?:введ|укаж|заполн)[^.!?]{0,80}(?:ссылк|сайт|страниц)/i.test(story);
+ if(hasLink && linkRequestsSensitive){score+=2;signals.push("Вас направляют на ссылку или страницу, связанную с регистрацией либо вводом данных. Проверь адрес независимо.");}
+ else if(hasLink){signals.push("В описании упоминается ссылка. Сам факт её наличия не доказывает мошенничество; проверь адрес и назначение страницы до перехода.");}
+ if(asksPayment && !paymentNegated){
+   score+=2;
+   if(/комисс|доплат|сбор|депозит|взнос/i.test(story)) signals.push("Собеседник просит оплатить дополнительный сбор или внести деньги. Проверь основание платежа независимо.");
+   else signals.push("Собеседник просит перевести деньги. Не отправляй оплату, пока не проверишь товар, получателя и способ оформления сделки.");
+ }
+ if(asksSensitive){
+   score+=2;
+   const saleContext=/(покупател|продав|телефон|товар|авито|получени[яе] оплат|получить оплат)/i.test(story);
+   const workContext=/(работ|ваканси|работодател|трудоустройств)/i.test(story);
+   if(saleContext) signals.push("Для получения оплаты от покупателя запрашивают банковские данные. Для зачисления денег не нужны CVV/CVC, PIN или одноразовый код.");
+   else if(workContext) signals.push("Запрашиваются персональные или банковские данные. До проверки работодателя и законной цели запроса не отправляй их.");
+   else signals.push("Запрашиваются персональные или банковские данные. Уточни цель запроса и проверь собеседника через независимый официальный канал.");
+}
+ const avitoSignals=[],avitoActions=[];
+ const avitoContext=/(авито|avito|объявлен|покупател|продавец|продавца|товар)/i.test(story);
+ if(avitoContext && /telegram|телеграм|whatsapp|ватсап|вотсап/i.test(story)){
+   score+=1; avitoSignals.push("Собеседник предлагает уйти с площадки в сторонний мессенджер. Это не доказывает обман, но может лишить тебя части защиты и истории сделки на площадке.");
+   avitoActions.push("По возможности продолжай обсуждение и оформление сделки внутри Avito. Не переходи по ссылкам, которые присылают после перехода в мессенджер.");
+ }
+ if(avitoContext && qrMention && /(получ.{0,30}(?:деньг|оплат)|получени[ея].{0,20}(?:денег|оплат)|для зачислен|подтвердить оплат)/i.test(story)){
+   score+=3; avitoSignals.push("QR-код предлагают использовать для получения денег. Не сканируй его и не вводи банковские данные: для получения обычного перевода это не требуется.");
+   avitoActions.push("Не сканируй присланный QR-код для «получения оплаты». Проверь поступление денег только в официальном приложении банка.");
+ }
+ if(avitoContext && /(переплат|верн.{0,25}разниц|лишн.{0,20}сумм)/i.test(story) && /(верн|перевед|отправ)/i.test(story)){
+   score+=3; avitoSignals.push("Покупатель сообщает о переплате и просит вернуть разницу. Возможны поддельный чек или перевод с чужого счёта.");
+   avitoActions.push("Не возвращай разницу отдельным переводом. Сначала самостоятельно проверь фактическое зачисление в банке и свяжись с банком, если деньги действительно поступили.");
+ }
+ if(avitoContext && /(установ|скача).{0,60}(приложен|apk|anydesk|teamviewer|rustdesk)|(?:anydesk|teamviewer|rustdesk)/i.test(story)){
+   score+=3; avitoSignals.push("Для сделки предлагают установить приложение или программу удалённого доступа. Это опасно, особенно если просят открыть доступ к экрану или банковскому приложению.");
+   avitoActions.push("Не устанавливай приложения из переписки и не включай демонстрацию экрана или удалённый доступ. Если уже установил(а) — отключи интернет, заверши сеанс и свяжись с банком с другого устройства.");
+ }
+ if(avitoContext && /(?:отказ|не хочет|не соглаша|только).{0,70}(?:безопасн.{0,15}сделк|доставк.{0,15}авито|через авито)/i.test(story)){
+   score+=1; avitoSignals.push("Собеседник отказывается от безопасного способа оформления. Само по себе это не доказывает мошенничество, но повышает риск сделки.");
+   avitoActions.push("Не соглашайся на предоплату или стороннюю доставку под давлением. Выбери понятный способ расчёта и передачи товара либо откажись от сделки.");
+ }
+ signals.push(...avitoSignals);
+ if(/гарантир.{0,20}доход|без риска|удвоим|легк.{0,20}заработ/i.test(story)){score+=3;signals.push("Обещают гарантированный или необычно лёгкий доход.");}
+ if(flags.debit){level="critical";signals.unshift("Деньги списались без твоего согласия.");actions=["Немедленно свяжись с банком по номеру с карты или из официального приложения. Попроси остановить дальнейшие операции и при необходимости заблокировать карту.","Подай в банк заявление о несогласии с операцией; сохрани номер обращения и выписку.","Сохрани переписку и другие доказательства. Обратись в полицию."];urgent="Не жди ответа в чате: сначала свяжись с банком."}
+ else if(codeRequest && !flags.code){level="high";signals.unshift("Звонящий или собеседник просит код для подтверждения личности или операции. Это опасный признак: код может дать доступ к аккаунту или подтвердить действие.");actions=["Не называй и не пересылай код — даже если собеседник представляется банком, полицией или другой организацией.","Прекрати разговор. Не перезванивай по номеру, который продиктовал собеседник.","Самостоятельно набери официальный номер банка или открой его приложение и уточни, есть ли проблема.","Если речь шла о кредите, проверь информацию через официальный банк и свои кредитные отчёты через законные официальные каналы.","Если код всё же был передан, немедленно защити соответствующий аккаунт и свяжись с банком/сервисом."];urgent="Никому не сообщай одноразовые коды. Настоящему сотруднику не нужно диктовать ему код из SMS или push-уведомления."}
+ else if(/(покупател|продав|телефон|товар|авито)/i.test(story) && hasLink && linkRequestsSensitive && asksSensitive && /(код.{0,35}(смс|сообщен)|смс.{0,35}код|подтверд.{0,35}операц)/i.test(story)){
+  level="high";
+  signals=["Покупателя направляют на ссылку, где для получения оплаты предлагают ввести банковские данные.","Для подтверждения операции запрашивают одноразовый код из SMS. Такой код нельзя сообщать покупателю или вводить на присланной им странице."];
+  actions=["Не переходи по ссылке покупателя. Если страница уже открыта — закрой её; ничего не скачивай и не вводи.","Не вводи данные карты, CVV/CVC, PIN, пароль от банка и код из SMS. Для получения перевода от покупателя подтверждать операцию его кодом не требуется.","Попроси оплатить обычным переводом и проверь фактическое поступление денег самостоятельно в официальном приложении своего банка. Не ориентируйся на скриншот или сообщение покупателя.","Если уже ввёл данные карты или сообщил код — немедленно свяжись с банком по официальному номеру или через приложение, попроси заблокировать карту/доступ при необходимости и проверить операции."];
+  urgent="Не продолжай сделку по присланной ссылке. Само получение денег не требует передачи покупателю секретных данных или кодов.";
+ }
+ else if(flags.unexpected || /неожиданн.{0,20}перевод|ошибочн.{0,20}перевод|пришли.{0,20}деньги/i.test(story)){level="high";signals.unshift("Поступил неожиданный перевод или кто-то утверждает, что отправил деньги ошибочно.");actions=["Не отправляй деньги обратно на реквизиты, которые прислал незнакомец в чате или по телефону.","Проверь фактическое поступление только в официальном приложении своего банка.","Свяжись с банком по официальному номеру или через приложение и сообщи о ситуации. Попроси оформить возврат/отказ от зачисления по банковской процедуре.","Сохрани переписку и данные операции. Не трать поступившие деньги до выяснения."];urgent="Не становись посредником для перевода чужих денег: действуй только через свой банк."}
+ else if(/работ|ваканси|работодател|трудоустройств/i.test(story) && asksPayment){level="high";signals.unshift("За трудоустройство или доступ к вакансии требуют оплатить комиссию. Это серьёзный признак рискованного предложения: добросовестный работодатель обычно не должен брать с кандидата плату за само трудоустройство.");actions=["Не оплачивай комиссию и не переводи деньги за доступ к вакансии или оформление.","Попроси письменное объяснение платежа, полное юридическое название организации и основание взимания денег; проверь сведения независимо.","Не передавай данные карты, CVV/CVC, PIN, пароли и коды из SMS.","Сохрани объявление, переписку, реквизиты и требование об оплате. Если деньги уже отправлены — свяжись с банком по официальному каналу и сообщи о подозрении на мошенничество."];urgent="Не плати за возможность получить работу. Само требование комиссии не доказывает состав преступления, но до независимой проверки переводить деньги не следует."}
+ else if(flags.deposit || /внес.{0,45}(депозит|залог|сумм|руб|денег)|сначала.{0,35}(внес|оплат|перевед).{0,45}(руб|ден|сумм)|оплат.{0,35}(активац|для вывода|чтобы получить заработ)|активац.{0,35}(задан|аккаунт|работ)|доплат.{0,35}(вывод|заработ)|выкуп.{0,35}товар|лайк.{0,100}(внес|оплат|перевед)|внес.{0,100}(лайк|задан)/i.test(story)){level="high";signals.unshift("Вам предлагают сначала заплатить собственные деньги за доступ к заданиям, а затем обещают вернуть их с прибылью. Такая схема характерна для мошенничества с заданиями и выкупом товаров.");if(/лайк|задан|выкуп|активац/i.test(story))signals.push("Лайки и простые действия используются как приманка: после небольших заданий могут требовать всё новые платежи, комиссии или доплаты за вывод.");actions=["Не переводи 500 ₽ и не оплачивай активацию заданий. Не продолжай общение ради обещанной прибыли.","Не вноси дополнительные суммы за повышение уровня, выкуп товара, комиссию, налоги или вывод «заработка».","Не сообщай данные карты, CVV/CVC, PIN, пароли и коды из SMS; не устанавливай приложения по просьбе организаторов.","Проверь работодателя независимо: юридическое название, ИНН/ОГРН, официальный сайт и реальные контакты. Не ограничивайся отзывами в их чате.","Если уже перевёл(а) деньги — немедленно свяжись со своим банком по официальному каналу, сообщи о подозрении на мошенничество и сохрани чек, переписку, сайт и реквизиты."];urgent="Не плати, чтобы получить работу или вывести виртуальный заработок. Не пытайся вернуть внесённые деньги новыми платежами: это может увеличить потери."}
+ else if(flags.remote){level="critical";signals.unshift("Установлена программа удалённого доступа.");actions=["Прекрати сеанс удалённого доступа и отключи устройство от интернета.","Не открывай на этом устройстве банковские приложения и не вводи пароли.","С другого безопасного устройства свяжись с банком, если на устройстве были доступны банковские данные.","Попроси специалиста проверить устройство."];urgent="Если собеседник сейчас управляет устройством, немедленно прекрати соединение."}
+ else if(flags.code||flags.entered){level="critical";signals.unshift("Код/пароль сообщён или данные введены на сайте.");actions=["С безопасного устройства самостоятельно открой официальный сайт или приложение сервиса.","Смени пароль, заверши неизвестные сеансы и включи дополнительную защиту входа.","Если вводились банковские данные — немедленно свяжись с банком."];urgent="Никому не сообщай новые коды подтверждения."}
+ else if(flags.threat){level="high";signals.unshift("Есть угроза или шантаж.");actions=["Не отправляй деньги и не предоставляй новые материалы под давлением.","Сохрани переписку, ссылки, имена аккаунтов и время контактов.","Пожалуйся площадке и обратись в полицию; при непосредственной угрозе звони в экстренные службы."];urgent="Не оставайся с угрозами один на один."}
+ else if(flags.paid){level="high";signals.unshift("Ты уже отправил(а) деньги.");actions=["Свяжись с банком по официальному каналу и сообщи о подозрении на мошенничество.","Сохрани чек, выписку, переписку, объявление и реквизиты получателя.","Подай заявление в полицию и сообщи площадке."];urgent="Возврат не гарантирован. Не плати посредникам за обещание вернуть деньги."}
+ else if(/(продавец|продавец на авито).{0,70}(попросил|просит).{0,35}(дополнительн|ещ[её]).{0,20}фото|попросил.{0,30}фотографи.{0,30}товар/i.test(story)){
+ level="low";signals=["Просьба показать дополнительные фотографии товара обычно является нормальной частью проверки перед покупкой.","Риск может измениться, если собеседник начнёт присылать сторонние ссылки, просить коды или требовать оплату вне безопасного порядка сделки."];
+ actions=["Отправляй только фотографии самого товара и не включай в кадр документы, адреса, банковские карты и другие личные данные.","Общайся и оформляй сделку внутри официального сервиса площадки, если используешь его доставку.","Не сообщай коды из SMS, пароли и данные карты."];urgent="Одна просьба о дополнительных фото не доказывает мошенничество."}
+ else if(/(покупатель|клиент).{0,60}(задал|зада[её]т|спрашивает).{0,50}(вопрос|скидк)|попросил скидк/i.test(story)){
+ level="low";signals=["Вопросы о товаре и просьба о скидке — обычное поведение покупателя.","Насторожиться стоит, если появятся требования перейти по сторонней ссылке, сообщить код или принять/вернуть чужие деньги."];
+ actions=["Отвечай на вопросы о состоянии, комплектности и цене товара.","Согласуй окончательную стоимость и способ передачи товара до сделки.","Не переходи по присланным ссылкам для получения оплаты и не сообщай секретные данные."];urgent="Сам по себе торг не является признаком мошенничества."}
+ else if(/работ|ваканси|работодател|трудоустройств/i.test(story) && !asksSensitive && !asksPayment && !hasLink && !flags.paid && !flags.entered && !flags.code && !flags.docs && !flags.deposit && !flags.remote && !flags.threat){
+ level="low";
+ signals=["По описанию пока нет явных признаков требования денег, передачи документов, секретных банковских данных или перехода по ссылке.","Имя и номер телефона сами по себе обычно не являются достаточным основанием считать предложение мошенническим. Это не подтверждает надёжность работодателя."];
+ actions=["До собеседования проверь название компании, ИНН/ОГРН, официальный сайт и контакты по независимым источникам.","На собеседовании уточни обязанности, график, оплату, оформление и название юридического лица.","Не сообщай коды из SMS, пароли, CVV/CVC и PIN. Не плати за трудоустройство или доступ к вакансии.","Паспортные данные и банковские реквизиты обсуждай только после проверки работодателя и понимания законной цели их запроса."];
+ urgent="Пока не нужно делать вывод, что это мошенничество. Проверь работодателя до передачи документов или заключения договора.";
+ }
+ else if(/работ|ваканси|работодател|трудоустройств/i.test(story) && asksSensitive && !asksPayment && !flags.paid && !flags.entered && !flags.code){
+ level="medium";
+ // Не переносим в результат общие совпадения, которые не подтверждены описанием.
+ signals=["Предполагаемая тема ситуации: Работа или заработок в интернете."];
+ if(/паспорт|фото.{0,20}документ/i.test(story)) signals.push("До оформления отношений запрашивают фотографию паспорта или другие документы.");
+ if(/номер банковской карты|данные банковской карты|реквизит.{0,20}карт/i.test(story)) signals.push("Запрашивают банковские данные. Нужно уточнить, какие именно реквизиты требуются и зачем.");
+ if(hasLink) signals.push("Для регистрации направляют на внешнюю ссылку. Само наличие ссылки не доказывает обман, но адрес и назначение страницы нужно проверить независимо.");
+ if(paymentNegated || /денег не просят|оплату не требуют|предоплату не требует/i.test(story)) signals.push("В описании не указано требование оплатить трудоустройство или внести предоплату.");
+ actions=["Пока не отправляй фотографию паспорта, полные реквизиты карты, CVV/CVC, PIN или коды подтверждения.","Проверь юридическое название работодателя, ИНН/ОГРН, официальный сайт и контакты по независимым источникам.","Уточни, какие именно данные нужны, на каком законном основании, кто их обрабатывает и как они защищаются.","Не вводи данные на странице по ссылке из переписки. Найди официальный сайт самостоятельно и сравни домен.","Для выплаты зарплаты обычно достаточно безопасных платёжных реквизитов после проверки работодателя и оформления отношений; CVV/CVC, PIN и одноразовые коды работодателю не нужны."];
+ urgent="Не передавай документы и банковские данные неизвестному собеседнику до независимой проверки работодателя."}
+ else if(/работодател.{0,80}договор|договор.{0,80}работодател/i.test(story) && !/оплат|комисс|депозит|взнос|перевед|карт.{0,20}(получ|перед)|код из смс/i.test(story)){
+ level="low";signals=["Предложение ознакомиться с договором без требования оплаты само по себе не указывает на мошенничество.","Пока неизвестны юридическое наименование работодателя и условия договора."];
+ actions=["Проверь юридическое название, ИНН/ОГРН и реальные контакты организации по независимым источникам.","Внимательно прочитай обязанности, оплату, сроки, штрафы, материальную ответственность и условия расторжения.","Не плати за трудоустройство, обучение или доступ к вакансии и не соглашайся принимать/переводить чужие деньги через свою карту.","Не отправляй паспортные данные до проверки работодателя и понимания законной цели их обработки."];urgent="Не подписывай документ, если условия непонятны или тебя торопят."}
+ else if(/интернет.?магазин|магазин.{0,60}скидк|скидк.{0,60}оплат.{0,20}онлайн/i.test(story) && !flags.paid && !flags.entered && !flags.code){
+ level="medium";signals=["Скидка при онлайн-оплате сама по себе не доказывает обман.","Магазин новый для тебя, поэтому продавца и условия сделки стоит проверить до ввода платёжных данных."];
+ actions=["Проверь точный адрес сайта: не используй похожие домены и ссылки из неожиданных сообщений.","Найди юридическое название, ИНН/ОГРН, адрес и контакты продавца; проверь их независимо.","Изучи независимые отзывы, условия доставки, возврата и гарантии.","Плати только через понятный защищённый способ; не сообщай коды подтверждения и данные для входа в банк."];urgent="Не торопись из-за ограниченной по времени скидки. Сначала проверь магазин."}
+ else if(/продавец.{0,60}(недел|новый профиль|зарегистрировал).{0,100}(встрет|лично)|новый профиль.{0,100}встрет/i.test(story) && /провер|осмотр|показать товар/i.test(story)){
+ level="low";signals=["Новый профиль сам по себе не доказывает мошенничество.","Личная встреча и возможность осмотреть товар — полезные меры, но не гарантия безопасности."];
+ actions=["Встречайся в безопасном общественном месте и по возможности не один.","Осмотри товар, проверь комплектность и документы, если они нужны для этой покупки.","Не вноси предоплату до осмотра и согласования сделки.","Не сообщай коды и не переходи по сторонним ссылкам."];urgent="Проверяй сам товар и условия передачи, а не только возраст профиля."}
+ else {if(flags.opened){signals.push("Открытие ссылки само по себе не доказывает заражение устройства. Важно, вводились ли данные или скачивались файлы.");actions.push("Закрой страницу. Не скачивай файлы и не вводи данные.");}if(flags.docs){signals.push("Отправлены фото документа или личные данные.");actions.push("Сохрани переписку и будь внимателен(на) к попыткам использовать эти сведения.");}if(flags.opened||flags.docs)score++;
+ level=score>=5?"high":score>=2||matches.length?"medium":"low";actions.push("Не переводи деньги и не сообщай коды, пароли, PIN или CVV/CVC.","Самостоятельно открой официальный сайт или приложение — не используй ссылку из сообщения.","Проверь собеседника независимым способом и не принимай решение под давлением.");urgent="Если деньги уже списались, передан код или установлен удалённый доступ — действуй по экстренным рекомендациям выше."}
+ actions.push(...avitoActions);
+ if(!signals.length)signals.push("Недостаточно явных признаков. Их отсутствие не означает, что сделка безопасна.");
+ const names={critical:"Критическая ситуация",high:"Высокий риск",medium:"Повышенный риск",low:"Недостаточно данных"};$("badge").className="badge "+level;$("badge").textContent=names[level];$("heading").textContent=names[level];$("summary").textContent=level==="critical"?"Сначала защити деньги, устройство или аккаунт.":level==="high"?"Есть серьёзные тревожные признаки. Не продолжай операцию до проверки.":level==="medium"?"Нужна осторожность и независимая проверка.":"Нельзя уверенно определить характер ситуации по имеющимся данным.";
+ if(detectedCategory!=="Не уверен(а) / другое"){
+  const topicSignal="Предполагаемая тема ситуации: "+detectedCategory+".";
+  if(!signals.includes(topicSignal)) signals.unshift(topicSignal);
+ }
+ renderList("signals",signals);renderList("actions",actions);$("urgent").textContent=urgent;$("urgent").className="notice"+(level==="critical"?" red":"");$("matches").textContent=matches.length?matches.slice(0,3).map(r=>"№"+r[0]+" — "+r[1]).join("; "):"Точного совпадения с базой пока нет. Тема ситуации определена ориентировочно; это не означает, что предложение безопасно."; $("result").style.display="block";
+ $("followup").style.display="none";followFlow=null;
+ if(flags.unexpected || /неожиданн.{0,20}перевод|ошибочн.{0,20}перевод|пришли.{0,20}деньги/i.test(story)) setupFollowup("unexpected");
+ else if(codeRequest || /код.{0,40}(личност|кредит|банк)|подтвердить.{0,30}личност/i.test(story)) setupFollowup("code");
+ else if(flags.deposit || asksPayment && detectedCategory==="Работа или заработок в интернете") setupFollowup("work");
+ else if(/интернет.?магазин|магазин.{0,60}скидк|скидк.{0,60}оплат.{0,20}онлайн/i.test(story)) setupFollowup("store");
+ else setupFollowup("generic");
+ $("result").scrollIntoView({behavior:"smooth"});
+}
+
+let followFlow=null;
+function setupFollowup(kind, initial){
+ followFlow={kind,initial};
+ const configs={
+  work:{q:"Что произошло после предложения внести деньги?",opts:[
+   ["notpaid","Я ничего не переводил(а), только получил(а) предложение"],
+   ["paid","Я уже перевёл(а) деньги"],
+   ["more","После первого платежа требуют доплатить"],
+   ["details","Я передал(а) данные карты, пароль или код"]
+  ]},
+  code:{q:"Ты сообщил(а) код или пока только попросили его назвать?",opts:[
+   ["asked","Только попросили. Я ничего не сообщил(а)"],
+   ["shared","Я уже сообщил(а) код или пароль"],
+   ["entered","Я ввёл(а) код на сайте"],
+   ["unsure","Не понимаю, для чего был код"]
+  ]},
+  unexpected:{q:"Как поступили деньги и что просит отправитель?",opts:[
+   ["received","Деньги действительно поступили, просят вернуть на другую карту"],
+   ["claim","Утверждают, что перевели ошибочно, но в приложении поступления нет"],
+   ["bank","Я уже связался(ась) со своим банком"],
+   ["other","Другая ситуация"]
+  ]},
+  store:{q:"Что ты уже сделал(а) на сайте магазина?",opts:[
+   ["nothing","Пока только посмотрел(а) сайт"],
+   ["paid","Уже оплатил(а) заказ"],
+   ["card","Ввёл(а) данные карты, но не уверен(а), была ли оплата"],
+   ["code","Ввёл(а) код из SMS или push-уведомления"]
+  ]},
+  generic:{q:"На каком этапе сейчас ситуация?",opts:[
+   ["consider","Пока только изучаю предложение или общаюсь"],
+   ["link","Открыл(а) ссылку, но ничего не вводил(а)"],
+   ["data","Передал(а) данные или код"],
+   ["money","Уже перевёл(а) деньги"],
+   ["debit","Деньги списались без моего согласия"]
+  ]}
+ };
+ const c=configs[kind]||configs.generic;
+ $("followQuestion").textContent=c.q;
+ const box=$("followOptions");box.replaceChildren();
+ c.opts.forEach(([value,label],i)=>{
+  const l=document.createElement("label");
+  const input=document.createElement("input");input.type="radio";input.name="followChoice";input.value=value;if(i===0)input.checked=true;
+  l.append(input,document.createTextNode(" "+label));box.append(l);
+ });
+ $("followAnswer").style.display="none";$("followup").style.display="block";
+}
+function continueFollowup(){
+ if(!followFlow)return;
+ const chosen=document.querySelector('input[name="followChoice"]:checked');
+ if(!chosen){alert("Выбери вариант, который подходит.");return}
+ const k=followFlow.kind,v=chosen.value;
+ let actions=[],notice="",critical=false;
+ if(k==="work"){
+  if(v==="notpaid"){actions=["Не переводи деньги и не продолжай задания, требующие взноса, выкупа или комиссии.","Прекрати переписку, если собеседник настаивает на оплате. Заблокируй и пожалуйся на аккаунт на площадке.","Сохрани объявление и переписку на случай жалобы. Не устанавливай присланные приложения."];notice="Ты ещё не потерял(а) деньги. Самый безопасный шаг — не начинать платную «работу»."}
+  if(v==="paid"){actions=["Немедленно свяжись со своим банком через официальный номер или приложение. Сообщи, что перевод мог быть связан с мошенничеством, и уточни, можно ли принять меры.","Не отправляй новые суммы, даже если обещают вернуть первый платёж или разблокировать вывод.","Сохрани чек, реквизиты получателя, переписку, ссылку на сайт и данные аккаунта. Подай заявление в полицию."];notice="Возврат не гарантирован. Не плати посредникам, которые обещают вернуть деньги."}
+  if(v==="more"){actions=["Не плати комиссию, налог, страховку, повышение уровня или повторный взнос.","Не пытайся вывести виртуальный баланс через новые платежи.","Сохрани требование доплаты и историю предыдущих переводов. Если уже платил(а), обратись в банк и полицию."];notice="Требование новых платежей после первого взноса — особенно тревожный признак."}
+  if(v==="details"){actions=["Если сообщил(а) банковские данные или код, немедленно свяжись с банком по официальному каналу и попроси защитить карту/операции.","Если передан пароль, смени его с безопасного устройства и заверши неизвестные сеансы.","Не сообщай новые коды и не устанавливай программы удалённого доступа."];notice="Сначала защити доступ к деньгам и аккаунтам. Не продолжай разговор с организаторами."}
+ } else if(k==="code"){
+  if(v==="asked"){actions=["Не называй код и не подтверждай push-запрос.","Заверши разговор. Самостоятельно свяжись с организацией по номеру с официального сайта или карты.","Если речь о кредите, проверь информацию через официальный банк и законные каналы получения кредитной истории."];notice="Сам факт просьбы назвать одноразовый код — серьёзный тревожный признак."}
+  if(v==="shared"||v==="entered"){actions=["Немедленно свяжись с банком или сервисом, к которому относился код, по официальному каналу.","Смени пароль с безопасного устройства и заверши все неизвестные сеансы.","Проверь операции и настройки восстановления доступа. При риске списания попроси банк заблокировать дальнейшие операции."];notice="Не жди, пока появятся последствия. Действуй сейчас."}
+  if(v==="unsure"){actions=["Не сообщай код никому.","Прочитай текст уведомления самостоятельно, не пересылая сам код. Посмотри, какое действие он подтверждает.","Свяжись с организацией через официальный номер или приложение."];notice="Код может подтверждать вход, платёж, смену пароля или другое действие."}
+ } else if(k==="unexpected"){
+  if(v==="received"){actions=["Не переводи деньги на реквизиты, которые прислал отправитель.","Не снимай и не трать поступившие средства до выяснения.","Обратись в свой банк и попроси провести возврат или урегулирование только по банковской процедуре."];notice="Не становись посредником для перевода чужих денег."}
+  if(v==="claim"){actions=["Не переходи по ссылкам и не сообщай коды для «возврата».","Проверь историю операций в официальном приложении банка.","Если поступления нет, не отправляй ничего. При сомнениях позвони в банк по официальному номеру."];notice="Скриншот чека или сообщения не подтверждает фактическое зачисление."}
+  if(v==="bank"){actions=["Следуй инструкциям банка и сохрани номер обращения.","Не возвращай деньги самостоятельно по реквизитам из переписки.","Сохрани переписку и сведения об операции."];notice="Правильный канал урегулирования — твой банк."}
+  if(v==="other"){actions=["Не отправляй деньги и не сообщай коды.","Проверь фактическое движение средств в банковском приложении.","Обратись в банк по официальному каналу и опиши ситуацию."];notice="Если опишешь, что именно произошло, помощник сможет уточнить рекомендации."}
+ } else if(k==="store"){
+  if(v==="nothing"){actions=["Проверь юридическое название продавца, ИНН/ОГРН, контакты и условия возврата.","Сравни адрес сайта с официальными источниками и найди независимые отзывы.","Не торопись из-за таймера скидки и не переходи по рекламным ссылкам из неожиданных сообщений."];notice="Скидка сама по себе не доказывает мошенничество. Важно проверить продавца и условия."}
+  if(v==="paid"){actions=["Сохрани подтверждение заказа, чек, адрес сайта и переписку.","Свяжись с продавцом через контакты, найденные независимо, а не через подозрительное сообщение.","Если есть признаки обмана или товар не предоставляют, обратись в банк по поводу возможного оспаривания платежа и в компетентные органы."];notice="Не плати повторно за выдуманный возврат или разблокировку заказа."}
+  if(v==="card"||v==="code"){actions=["Немедленно свяжись с банком по официальному номеру и расскажи, какие данные вводил(а).","Попроси оценить необходимость блокировки/перевыпуска карты и проверить операции.","Если вводил(а) пароль, смени его с безопасного устройства; если код подтверждал операцию — сообщи это банку."];notice="Не вводи новые коды и не продолжай оплату на этом сайте."}
+ } else {
+  if(v==="consider"){actions=["Не торопись и не плати до независимой проверки.","Не сообщай коды, пароли, PIN и CVV/CVC.","Проверь организацию через официальный источник, найденный самостоятельно."];notice="Если появится требование срочно перевести деньги или сообщить код — остановись."}
+  if(v==="link"){actions=["Закрой страницу и не скачивай файлы.","Если ничего не вводил(а) и не устанавливал(а), одно открытие ссылки само по себе не доказывает заражение.","Если вводил(а) данные или скачал(а) файл, уточни это отдельно и защити соответствующий аккаунт/устройство."];notice="Не делай вывод о взломе только по факту открытия ссылки."}
+  if(v==="data"){actions=["С безопасного устройства смени раскрытые пароли и заверши неизвестные сеансы.","Если раскрыты банковские данные или код, немедленно свяжись с банком.","Сохрани переписку и проверь недавние операции."];notice="Не отправляй сюда сами пароли, коды, номера карт или документы."}
+  if(v==="money"){actions=["Свяжись с банком по официальному каналу и сообщи о подозрении на мошенничество.","Сохрани чек, переписку, ссылку, реквизиты и объявление.","Не плати за обещанный возврат; подай заявление в полицию."];notice="Возврат денег не гарантирован, но быстрое обращение в банк важно."}
+  if(v==="debit"){critical=true;actions=["Немедленно позвони в банк по номеру с карты или из официального приложения.","Попроси заблокировать карту/доступ и остановить дальнейшие операции, если это необходимо.","Подай заявление о несогласии с операцией и сохрани номер обращения, выписку и доказательства.","Обратись в полицию."];notice="Не жди ответа от предполагаемого мошенника. Сначала банк."}
+ }
+ renderList("followActions",actions);$("followNotice").textContent=notice;$("followNotice").className="notice"+(critical?" red":"");$("followAnswer").style.display="block";
+}
+$("followGo").onclick=continueFollowup;
+
+$("go").onclick=analyze;$("clear").onclick=()=>{$("story").value="";$("category").selectedIndex=0;["opened","entered","code","paid","debit","remote","docs","threat","unexpected","deposit"].forEach(id=>$(id).checked=false);$("result").style.display="none";$("followup").style.display="none";$("followAnswer").style.display="none";followFlow=null;};
+
+// Встроенная самопроверка: прогоняет тестовые примеры через ту же функцию analyze().
+const diagnosticCases = [
+ {name:"Обычное онлайн-собеседование", story:"Работодатель предлагает удалённую работу оператором. Сначала нужно пройти онлайн-собеседование, сообщить имя и номер телефона. После собеседования расскажут об условиях. Деньги, паспортные данные, банковские реквизиты и коды не запрашивают. Ссылок для оплаты нет.", flags:[], expected:"Недостаточно данных"},
+ {name:"Работодатель просит CVV для зарплаты", story:"Работодатель предлагает работу и просит сообщить CVV карты для зачисления зарплаты.", flags:[], expected:"Повышенный риск"},
+ {name:"Оплата за трудоустройство", story:"Для оформления на удалённую работу нужно оплатить комиссию за доступ к вакансии.", flags:[], expected:"Высокий риск"},
+ {name:"Обычная просьба о фото товара", story:"Покупатель попросил дополнительные фотографии товара перед покупкой.", flags:[], expected:"Недостаточно данных"},
+ {name:"Ссылка для получения оплаты", story:"Покупатель прислал ссылку, чтобы получить оплату за товар, и просит ввести данные карты на странице.", flags:[], expected:"Повышенный риск"},
+ {name:"Неожиданный перевод", story:"На карту поступили неожиданные деньги. Незнакомец просит вернуть их на другую карту.", flags:["unexpected"], expected:"Высокий риск"},
+ {name:"Только открыл ссылку", story:"Мне прислали подозрительную ссылку, я открыл её, но ничего не вводил и ничего не скачивал.", flags:["opened"], expected:"Недостаточно данных"},
+ {name:"Депозит за задания", story:"Предлагают ставить лайки и выполнять задания. Сначала нужно внести 500 рублей, чтобы получить заработок.", flags:["deposit"], expected:"Высокий риск"},
+ {name:"Несанкционированное списание", story:"В банковском приложении увидел списание, которого не совершал.", flags:["debit"], expected:"Критическая ситуация"},
+ {name:"Просят код из SMS", story:"Позвонил сотрудник банка и просит назвать код из SMS для подтверждения личности.", flags:[], expected:"Высокий риск"},
+ {name:"Документы и коды не запрашивают", story:"Для удалённой работы проводят собеседование. Паспортные данные, банковские реквизиты и коды не запрашивают, денег не просят.", flags:[], expected:"Недостаточно данных"},
+ {name:"Установлен удалённый доступ", story:"По просьбе неизвестного сотрудника установил программу удалённого доступа.", flags:["remote"], expected:"Критическая ситуация"}
+];
+function runDiagnosticTests(){
+ try {
+ const ids=["opened","entered","code","paid","debit","remote","docs","threat","unexpected","deposit"];
+ const saved={story:$("story").value,category:$("category").value,flags:{}};
+ ids.forEach(id=>saved.flags[id]=$(id).checked);
+ const output=[];
+ let passed=0;
+ diagnosticCases.forEach((t,index)=>{
+  $("story").value=t.story;
+  $("category").value="other";
+  ids.forEach(id=>$(id).checked=t.flags.includes(id));
+  $("result").style.display="none";$("followup").style.display="none";$("followAnswer").style.display="none";
+  analyze();
+  const actual=$("heading").textContent;
+  const ok=actual===t.expected;
+  if(ok)passed++;
+  output.push({name:t.name,actual,expected:t.expected,ok});
+ });
+ // Дополнительные проверки самостоятельных модулей и пограничных сценариев.
+ const moduleChecks = [
+  {name:"Ссылка только открыта — нужна осторожность, но не критический уровень", actual:()=>specialAssessment("links","",{opened:true}).level, expected:"medium"},
+  {name:"Данные уже введены по ссылке — критическая ситуация", actual:()=>specialAssessment("links","",{entered:true}).level, expected:"critical"},
+  {name:"Запрос секретных данных по ссылке — высокий риск", actual:()=>specialAssessment("links","",{credentials:true}).level, expected:"high"},
+  {name:"Перевод на безопасный счёт — высокий риск", actual:()=>specialAssessment("bank","",{safe:true}).level, expected:"high"},
+  {name:"Незнакомое списание — критическая ситуация", actual:()=>specialAssessment("bank","",{debit:true}).level, expected:"critical"},
+  {name:"Неожиданный перевод с просьбой вернуть — высокий риск", actual:()=>specialAssessment("bank","",{unexpected:true,return:true}).level, expected:"high"},
+  {name:"Удалённый доступ при неожиданном переводе не теряется в результате", actual:()=>specialAssessment("bank","",{unexpected:true,remote:true}).actions.join(" ").toLowerCase().includes("удалён"), expected:true},
+  {name:"Неожиданный перевод и удалённый доступ показывают обе угрозы", actual:()=>{const r=specialAssessment("bank","",{unexpected:true,remote:true});return r.signals.some(x=>x.includes("перевод"))&&r.signals.some(x=>x.includes("удалённый доступ"))&&r.actions.some(x=>x.includes("реквизиты"))&&r.actions.some(x=>x.includes("прекрати сеанс"));}, expected:true},
+  {name:"Незнакомое списание и удалённый доступ сохраняют обе инструкции", actual:()=>{const r=specialAssessment("bank","",{debit:true,remote:true});return r.level==="critical"&&r.actions.some(x=>x.includes("позвони в банк"))&&r.actions.some(x=>x.includes("прекрати сеанс"));}, expected:true},
+  {name:"Безопасный счёт и удалённый доступ показывают оба предупреждения", actual:()=>{const r=specialAssessment("bank","",{safe:true,remote:true});return r.level==="high"&&r.signals.some(x=>x.includes("безопасный счёт"))&&r.signals.some(x=>x.includes("удалённый доступ"));}, expected:true},
+  {name:"Установлен удалённый доступ — критическая ситуация", actual:()=>specialAssessment("emergency","",{remote:true}).level, expected:"critical"},
+  {name:"Угрозы и шантаж — высокий риск", actual:()=>specialAssessment("emergency","",{threat:true}).level, expected:"high"},
+  {name:"Пустая экстренная форма не создаёт ложную тревогу", actual:()=>specialAssessment("emergency","",{}).level, expected:"low"},
+  {name:"Комиссия за вакансию — высокий риск", actual:()=>evaluateWork("Просят оплатить комиссию за доступ к вакансии.",{},"search").level, expected:"high"},
+  {name:"Плата за медицинскую комиссию для допуска к работе — высокий риск", actual:()=>evaluateWork("Работодатель просит перевести 5000 рублей за медицинскую комиссию, иначе не допустит к работе.",{},"search").level, expected:"high"},
+  {name:"Запрос CVV работодателем — высокий риск", actual:()=>evaluateWork("Работодатель просит сообщить CVV карты для выплаты зарплаты.",{},"search").level, expected:"high"},
+  {name:"Перевод чужих денег через личную карту — высокий риск", actual:()=>evaluateWork("Работодатель просит принимать деньги клиентов на свою карту и пересылать дальше.",{},"search").level, expected:"high"},
+  {name:"Обычное собеседование без тревожных требований — низкий риск", actual:()=>evaluateWork("Приглашают на онлайн-собеседование, обсуждают график и зарплату. Деньги и секретные данные не просят.",{},"search").level, expected:"low"},
+  {name:"Документы на этапе договора сами по себе не означают мошенничество", actual:()=>evaluateWork("После подписания трудового договора просят документы для официального оформления.",{workDocs:true},"contract").level, expected:"low"},
+  {name:"Отрицание запроса CVV не должно давать ложную тревогу", actual:()=>evaluateWork("Работодатель CVV не просил, только обсуждали зарплату.",{},"search").level, expected:"low"},
+  {name:"Отрицание запроса кодов не должно давать ложную тревогу", actual:()=>evaluateWork("Никаких кодов из СМС и паролей не требуют.",{},"search").level, expected:"low"},
+  {name:"Личный счёт для приёма платежей клиентов — высокий риск", actual:()=>evaluateWork("Работодатель предлагает принимать платежи клиентов на мою карту и пересылать деньги дальше.",{},"search").level, expected:"high"},
+  {name:"Транзит чужих денег через свой счёт — высокий риск", actual:()=>evaluateWork("Нужно получать деньги от покупателей на свой счёт, а затем переводить их третьим лицам.",{},"search").level, expected:"high"},
+  {name:"Только открытие ссылки не означает критическую ситуацию", actual:()=>specialAssessment("links","",{opened:true}).level, expected:"medium"},
+  {name:"Ввод пароля на подозрительной странице — критический уровень", actual:()=>specialAssessment("links","",{entered:true}).level, expected:"critical"},
+  {name:"Удалённый доступ не теряется при неожиданном переводе", actual:()=>specialAssessment("bank","",{unexpected:true,remote:true}).actions.join(" ").toLowerCase().includes("удалён"), expected:true},
+  {name:"Поступление денег без просьбы вернуть не доказывает мошенничество, но требует банка", actual:()=>specialAssessment("bank","",{unexpected:true}).level, expected:"high"},
+  {name:"Незнакомое списание важнее остальных признаков", actual:()=>specialAssessment("bank","",{debit:true,remote:true}).level, expected:"critical"},
+  {name:"Документы до оформления требуют проверки, но не автоматического обвинения", actual:()=>evaluateWork("До собеседования просят прислать фото паспорта в личный чат.",{},"search").level, expected:"medium"},
+  {name:"Обычные реквизиты для зарплаты не равны секретным данным", actual:()=>evaluateWork("После проверки компании просят номер счёта для перечисления зарплаты.",{workCard:true},"contract").level, expected:"low"},
+  {name:"Просьба установить AnyDesk от работодателя — критический уровень после установки", actual:()=>evaluateWork("Я установил AnyDesk по просьбе работодателя.",{workRemote:true},"search").level, expected:"critical"},
+  {name:"Оплата за вакансию остаётся высоким риском даже при обещании возврата", actual:()=>evaluateWork("Для доступа к вакансии просят внести депозит, обещают вернуть после первой зарплаты.",{},"search").level, expected:"high"}
+ ];
+ // Дополнительные регрессионные тесты Avito и рекомендации.
+ const avitoChecks = [
+  {name:"Avito: переход в Telegram распознаётся отдельным сценарием", actual:()=>rules.some(r=>r[0]===51&&r[2].test("Покупатель с Avito просит перейти в Telegram")), expected:true},
+  {name:"Avito: QR-код для получения оплаты распознаётся", actual:()=>rules.some(r=>r[0]===53&&r[2].test("Покупатель прислал QR-код, чтобы я получил деньги за товар")), expected:true},
+  {name:"Avito: переплата с просьбой вернуть разницу распознаётся", actual:()=>rules.some(r=>r[0]===54&&r[2].test("Покупатель перевёл больше денег и просит вернуть разницу")), expected:true},
+  {name:"Avito: просьба установить приложение распознаётся", actual:()=>rules.some(r=>r[0]===55&&r[2].test("Покупатель просит установить приложение для сделки")), expected:true},
+  {name:"Avito: отказ от безопасной сделки распознаётся", actual:()=>rules.some(r=>r[0]===56&&r[2].test("Продавец отказывается от безопасной сделки и требует прямой перевод")), expected:true},
+  {name:"Avito: отказ от безопасной сделки не приписывает дополнительный сбор", actual:()=>{const r=rules.find(x=>x[0]===56);return !!r&&!/сбор|комисси/.test(r[1]);}, expected:true},
+  {name:"Категории доступны в форме проверки", actual:()=>$("category").options.length>=8, expected:true},
+  {name:"Все основные модули присутствуют в меню", actual:()=>["workApp","linksApp","bankApp","emergencyApp","legacyApp"].every(id=>!!$(id)), expected:true},
+  {name:"Кнопка скачивания отчёта присутствует", actual:()=>!!$("downloadReport"), expected:true},
+  {name:"Основное меню адаптируется под ширину экрана", actual:()=>window.innerWidth>600||getComputedStyle($("homeMenu").querySelector(".menu-grid")).gridTemplateColumns.split(" ").length===1, expected:true},
+  {name:"Основной контейнер не выходит за ширину экрана", actual:()=>document.querySelector("main").scrollWidth<=window.innerWidth+2, expected:true},
+  {name:"Кнопки меню доступны для нажатия", actual:()=>Array.from(document.querySelectorAll(".menu-choice")).every(x=>parseFloat(getComputedStyle(x).minHeight)>=44), expected:true}
+ ];
+ avitoChecks.forEach(t=>{let actual;try{actual=t.actual()}catch(e){actual="ОШИБКА: "+(e&&e.message?e.message:"неизвестно")};const ok=actual===t.expected;if(ok)passed++;output.push({name:t.name,actual:String(actual),expected:String(t.expected),ok});});
+ moduleChecks.forEach(t=>{let actual;try{actual=t.actual()}catch(e){actual="ОШИБКА: "+(e&&e.message?e.message:"неизвестно")};const ok=actual===t.expected;if(ok)passed++;output.push({name:t.name,actual:String(actual),expected:String(t.expected),ok});});
+ $("story").value=saved.story;$("category").value=saved.category;
+ ids.forEach(id=>$(id).checked=saved.flags[id]);
+ $("result").style.display="none";$("followup").style.display="none";$("followAnswer").style.display="none";followFlow=null;
+ $("testSummary").textContent=`Совпало с ожидаемым результатом: ${passed} из ${output.length}.`;
+ $("testSummary").style.fontWeight="700";
+ $("testSummary").style.color=passed===output.length?"#18794e":"#8a4b00";
+ const list=$("testResults");list.replaceChildren();
+ output.forEach((r,i)=>{
+  const li=document.createElement("li");
+  li.textContent=`${r.ok?"✓":"✕"} ${r.name} — получено: ${r.actual}; ожидалось: ${r.expected}`;
+  li.style.color=r.ok?"#18794e":"#a51d17";
+  list.append(li);
+ });
+ window.antiobmanLastReport={date:new Date().toLocaleString("ru-RU"),passed,total:output.length,failed:output.filter(x=>!x.ok),results:output};
+ $("downloadReport").disabled=false;
+ } catch(error) {
+   const summary=$("testSummary");
+   summary.textContent="Не удалось выполнить тесты: "+(error && error.message ? error.message : "неизвестная ошибка")+". Обнови страницу и попробуй ещё раз.";
+   summary.style.color="#a51d17";
+   console.error("АНТИОБМАН self-test error:",error);
+ }
+}
+$("runTests").onclick=runDiagnosticTests;
+
+
+// Отдельный модуль трудоустройства. Не использует правила проверки покупок.
+function workResult(level, signals, actions, urgent){
+ const labels={critical:"Критическая ситуация",high:"Высокий риск",medium:"Повышенный риск",low:"Недостаточно данных"};
+ return {level,title:labels[level],signals,actions,urgent};
+}
+function evaluateWork(text, f, stage){
+ const t=(text||"").toLowerCase();
+ const has=(re)=>re.test(t);
+ const noFee=/(не просит|не требуют|не требуется|не нужно|не нужна|без оплаты|без предоплаты|денег не просят)[^.!?]{0,60}(оплат|деньг|комисс|взнос|депозит|предоплат)|(оплат|деньг|комисс|взнос|депозит|предоплат)[^.!?]{0,60}(не просит|не требуют|не требуется|не нужно|не нужна)/i.test(t);
+ const asksFee=!noFee && has(/(оплатить|заплатить|перевести|внести|пополнить|оплат|комисси|депозит|взнос|предоплат|платн.{0,15}обучен)[^.!?]{0,90}(ваканси|трудоустройств|оформлен|доступ|работ|обучен|активац|вывод|медицин.{0,20}комисс|медкомисс|медосмотр)|(ваканси|трудоустройств|оформлен|доступ к работ|активац)[^.!?]{0,90}(оплатить|заплатить|перевести|внести|оплат|комисси|депозит|взнос|предоплат)/i);
+ const secretMention=/(cvv|cvc|пин(?:-код)?|pin|код(?:а)? из (?:смс|sms)|одноразов.{0,15}код|пароль от банка|код подтвержден)/i;
+ const secretNegative=/(?:не|ни|без|никак(?:их)?)\\s*(?:просит|просят|запрашивает|запрашивают|требует|требуют|нужен|нужны|нужно|требуется)?[^.!?]{0,45}(?:cvv|cvc|пин(?:-код)?|pin|код|парол)|(?:cvv|cvc|пин(?:-код)?|pin|код|парол)[^.!?]{0,45}(?:не просит|не просят|не запрашивает|не запрашивают|не требует|не требуют|не нужен|не нужны|не нужно|не требуется|не сообщал|не сообщала|не просил|не просила|не спрашивал|не спрашивала)/i;
+ const secretAsk=secretMention.test(t) && !secretNegative.test(t);
+ const asksCard=has(/(номер банковской карты|номер карты|реквизиты карты|банковские реквизиты|номер сч[её]та|реквизиты сч[её]та)/i) && !has(/(не просит|не запрашивает|не требует|не нужны|не нужны)[^.!?]{0,70}(номер карты|реквизит|сч[её]т)/i);
+ const asksPassport=has(/(паспорт|снилс|инн|фото документа|паспортные данные)/i) && !has(/(не просит|не запрашивает|не требует|не нужны|не требуется)[^.!?]{0,70}(паспорт|снилс|инн|документ)/i);
+ const linkData=has(/(ссылк|сайт|страниц)[^.!?]{0,100}(введ|заполн|укаж|данн|карт|парол|код)|(введ|заполн|укаж)[^.!?]{0,80}(ссылк|сайт|страниц)/i);
+ const asksToMove=has(/(?:принимать|принимай|принять|получать|получить|зачислять|зачислить|снимать|снять|обналичивать|обналичить|переводить|перевести|пересылать|переслать)[^.!?]{0,140}(?:чуж(?:ие|их|ие)?|клиент(?:ов|ские)?|покупател(?:ей|я)|друг(?:ого|их) человека|треть(?:их|ему) лиц|на свою карту|через свой сч[её]т|дальше)|(?:чуж(?:ие|их)?|клиент(?:ов|ские)?|покупател(?:ей|я)|треть(?:их|ему) лиц)[^.!?]{0,140}(?:деньги|перевод)|(?:принимать|принимай|получать) деньги[^.!?]{0,120}(?:пересылать|переводить|дальше|на свою карту)|(?:пересылать|переводить) деньги[^.!?]{0,120}(?:клиент|чуж|дальше|через свою карту|сч[её]т)/i);
+ const installedRemote=f.workRemote || has(/(установить|установил|скачать|скачал)[^.!?]{0,60}(anydesk|teamviewer|удал[её]нн.{0,15}доступ|программ.{0,15}доступ)/i);
+ const threat=f.workThreat || has(/(угрож|шантаж|запуг|срочно иначе|не сообщай никому)/i);
+ const debit=f.workDebit;
+ const alreadySecret=f.workSecret;
+ const paid=f.workPaid;
+ const transferred=f.workTransfer;
+ const entered=f.workEntered;
+ const signals=[], actions=[];
+ if(debit) return workResult("critical",["Деньги списались без твоего согласия."],["Немедленно свяжись с банком по номеру на карте или через официальное приложение. Попроси остановить дальнейшие операции и при необходимости заблокировать карту.","Подай в банк заявление о несогласии с операцией и сохрани номер обращения.","Сохрани переписку, объявление, реквизиты и обратись в полицию."],"Сначала защити деньги через банк. Не жди ответа работодателя в чате.");
+ if(alreadySecret || installedRemote || entered && linkData){
+  if(alreadySecret) signals.push("Переданы секретные банковские данные или код подтверждения. Это может дать постороннему доступ к деньгам или аккаунту.");
+  if(installedRemote) signals.push("Установлена программа удалённого доступа по просьбе собеседника.");
+  if(entered && linkData) signals.push("Данные введены на странице, на которую направил собеседник.");
+  actions.push("Немедленно свяжись с банком по официальному каналу, если передавались банковские данные или коды. Попроси проверить операции и защитить доступ.","С безопасного устройства смени затронутые пароли, заверши неизвестные сеансы и отключи удалённый доступ. Если не уверен(а), как удалить программу, обратись к специалисту.","Не сообщай новые коды и не устанавливай дополнительные программы по просьбе собеседника.");
+  return workResult("critical",signals,actions,"Сначала защити банковские счета и аккаунты. Не продолжай общение по инструкции неизвестного работодателя.");
+ }
+ if(asksFee || paid){
+  signals.push(paid?"Ты уже заплатил(а) за вакансию, оформление или обучение.":"За вакансию, трудоустройство, оформление или доступ к работе требуют деньги.");
+  actions.push("Не переводи новые суммы и не оплачивай комиссии, депозиты, активацию или обещанный вывод заработка.","Попроси полное юридическое название организации, ИНН/ОГРН и письменное основание платежа; проверь сведения независимо.","Если уже заплатил(а), свяжись с банком по официальному каналу, сохрани чек и переписку. При подозрении на обман подай заявление в полицию.");
+  return workResult("high",signals,actions,"Не плати, чтобы получить возможность работать. Требование платежа — серьёзный повод остановиться и проверить предложение.");
+ }
+ if(secretAsk){
+  signals.push("Работодатель или посредник запрашивает CVV/CVC, PIN, пароль от банка либо одноразовый код. Для выплаты зарплаты эти секретные данные не нужны.");
+  actions.push("Не сообщай код, PIN, CVV/CVC или пароль и не подтверждай операцию.","Проверь работодателя по юридическому названию, ИНН/ОГРН и независимым контактам.","Если уже передал(а) секретные данные, немедленно обратись в банк по официальному каналу.");
+  return workResult("high",signals,actions,"Ни один добросовестный работодатель не должен просить секретные данные для доступа к твоему банковскому счёту.");
+ }
+ if(asksToMove || transferred){
+  signals.push("Тебя просят использовать личную карту или счёт для приёма и дальнейшего перевода чужих денег.");
+  actions.push("Не принимай и не пересылай деньги третьих лиц через свой счёт.","Попроси объяснить письменно назначение операций и отказаться от использования личных реквизитов.","Если деньги уже поступили, не трать и не пересылай их по указанию собеседника; свяжись со своим банком через официальный канал и объясни ситуацию.","Сохрани переписку, реквизиты и документы по операции.");
+  return workResult("high",signals,actions,"Использование личного счёта для транзита чужих денег может привести к блокировке операций и юридическим проблемам. Не продолжай такие операции.");
+ }
+ if(threat){
+  return workResult("high",["Есть угрозы, шантаж или давление."],["Не переводи деньги и не передавай дополнительные документы или коды под давлением.","Сохрани переписку, номера телефонов, ссылки и данные аккаунтов.","Пожалуйся площадке и обратись в полицию; при непосредственной опасности звони в экстренные службы."],"Не выполняй требования из-за угроз. Сохрани доказательства и обратись за помощью.");
+ }
+ if(linkData){
+  signals.push("По ссылке предлагают вводить персональные или банковские данные. Само наличие ссылки не доказывает мошенничество, но адрес нужно проверить независимо.");
+  actions.push("Не вводи банковские данные, пароли или коды на странице из переписки.","Открой официальный сайт работодателя самостоятельно и сравни точный домен.","Проверь юридическое название компании, ИНН/ОГРН и контакты по независимым источникам.");
+  return workResult("high",signals,actions,"Не вводи данные на странице, пока не убедишься, что это официальный ресурс и понимаешь, зачем запрашиваются сведения.");
+ }
+ if(asksPassport || f.workDocs){
+  const later=(stage==="contract" || stage==="working" || /после (заключения|подписания) договора|для оформления трудового договора|оформлен.{0,20}по трудовому договору/i.test(t));
+  if(later){
+   signals.push("Запрашиваются документы для оформления или ведения трудовых отношений. Сам по себе такой запрос на этапе официального оформления не доказывает мошенничество.");
+   actions.push("Убедись, что знаешь юридическое лицо, с которым заключаешь договор, и проверил(а) его реквизиты.","Передавай только документы, которые действительно необходимы для оформления, по официальному и защищённому каналу.","Уточни цель обработки и кто будет иметь доступ к документам. Не отправляй документы в неизвестные чаты или по сомнительным ссылкам.");
+   return workResult("low",signals,actions,"Проверь работодателя и канал передачи документов. Не отправляй лишние сведения.");
+  }
+  signals.push("Документы или паспортные данные запрашивают до того, как понятны работодатель, этап оформления и цель обработки.");
+  actions.push("Уточни, какое юридическое лицо оформляет на работу и зачем именно нужны документы на этом этапе.","Проверь ИНН/ОГРН, официальный сайт и контакты организации независимо.","Не отправляй фото паспорта через неизвестные аккаунты и не вводи данные по ссылкам из переписки.");
+  return workResult("medium",signals,actions,"Запрос документов может быть законным при оформлении, но сначала проверь работодателя и цель запроса.");
+ }
+ if(asksCard || f.workCard){
+  signals.push("Запрашиваются платёжные реквизиты. Для выплаты зарплаты может потребоваться информация для перевода, но один этот факт не подтверждает надёжность работодателя.");
+  actions.push("Уточни, какие именно реквизиты нужны: номер счёта и банковские реквизиты предпочтительнее передачи данных карты в переписке.","Передавай платёжные реквизиты только после проверки работодателя и понимания условий оформления.","Никогда не сообщай CVV/CVC, PIN, пароль от банка или одноразовые коды.","Сверь юридическое название работодателя, ИНН/ОГРН, сайт и контакты по независимым источникам.");
+  return workResult("low",signals,actions,"Обычные реквизиты для выплаты зарплаты не равны секретным данным карты. Но сначала проверь работодателя; не передавай данные безопасности.");
+ }
+ if(f.workLink){
+  signals.push("Ты переходил(а) по ссылке работодателя. Сам факт открытия ссылки не означает заражение устройства или мошенничество.");
+  actions.push("Не скачивай файлы и не вводи данные, пока не проверишь точный адрес сайта.","Найди сайт компании самостоятельно и сравни домен с адресом из сообщения.","Если ничего не вводил(а) и не скачивал(а), одного открытия ссылки недостаточно, чтобы считать устройство заражённым.");
+  return workResult("medium",signals,actions,"Если только открыл(а) ссылку, не вводил(а) данные и ничего не скачивал(а), не делай вывод о взломе. Проверь адрес независимо.");
+ }
+ signals.push("В описании нет явных требований оплатить трудоустройство, передать секретные банковские данные или принимать чужие деньги.");
+ if(/собеседован|ваканси|зарплат|график|обязанност|трудов.{0,10}договор/i.test(t)) signals.push("Собеседование, обсуждение графика и зарплаты сами по себе являются обычными этапами найма.");
+ if(/номер банковской карты|номер карты|реквизит.{0,20}карт|реквизит.{0,20}сч[её]т/i.test(t)) signals.push("Упоминание реквизитов для зарплаты не означает запрос CVV/CVC, PIN или кода подтверждения.");
+ actions.push("Проверь юридическое название работодателя, ИНН/ОГРН, официальный сайт и контакты по независимым источникам.","Уточни обязанности, график, место работы, размер зарплаты, порядок выплаты и вид оформления.","Не плати за трудоустройство и не передавай CVV/CVC, PIN, пароли или одноразовые коды.","Документы и платёжные реквизиты передавай только после проверки работодателя и понимания цели запроса.");
+ return workResult("low",signals,actions,"Пока нет оснований называть предложение мошенническим. Но этот результат не подтверждает надёжность работодателя — проверь организацию независимо.");
+}
+function renderWorkResult(r){
+ const $w=id=>document.getElementById(id);
+ const cls={critical:"critical",high:"high",medium:"medium",low:"low"};
+ $w("workBadge").className="badge "+cls[r.level];$w("workBadge").textContent=r.title;
+ $w("workHeading").textContent=r.title;
+ $w("workSummary").textContent=r.level==="critical"?"Сначала защити деньги и доступы.":r.level==="high"?"Есть серьёзные тревожные признаки. Не продолжай до проверки.":r.level==="medium"?"Нужна осторожность и независимая проверка.":"По имеющимся данным нельзя подтвердить мошенничество или надёжность работодателя.";
+ for(const [id,items] of [["workSignals",r.signals],["workActions",r.actions]]){const el=$w(id);el.replaceChildren();items.forEach(x=>{const li=document.createElement("li");li.textContent=x;el.append(li);});}
+ $w("workUrgent").textContent=r.urgent;$w("workUrgent").className="notice"+(r.level==="critical"?" red":"");
+ $w("workResult").style.display="block";$w("workResult").scrollIntoView({behavior:"smooth"});
+}
+function analyzeWork(){
+ const ids=["workPaid","workCard","workSecret","workDocs","workLink","workEntered","workRemote","workTransfer","workDebit","workThreat"];
+ const flags={};ids.forEach(id=>flags[id]=document.getElementById(id).checked);
+ const story=document.getElementById("workStory").value.trim();
+ if(!story && !ids.some(id=>flags[id])){alert("Опиши ситуацию или отметь, что уже произошло.");return;}
+ renderWorkResult(evaluateWork(story,flags,document.getElementById("workStage").value));
+}
+function clearWork(){
+ document.getElementById("workStage").value="search";document.getElementById("workStory").value="";
+ ["workPaid","workCard","workSecret","workDocs","workLink","workEntered","workRemote","workTransfer","workDebit","workThreat"].forEach(id=>document.getElementById(id).checked=false);
+ document.getElementById("workResult").style.display="none";
+}
+
+
+// v2.11: отдельные самостоятельные сценарии для ссылок, банковских операций и экстренной помощи.
+function specialAssessment(kind, text, f){
+ const t=(text||"").toLowerCase(), signals=[], actions=[];let level="low", urgent="";
+ if(kind==="links"){
+  const danger=f.credentials||f.entered||/(код из смс|парол.{0,15}от|cvv|cvc|pin|введите.{0,20}(код|парол|карт)|подтверд.{0,20}операц)/i.test(t);
+  const install=f.download||/(скачать|установить).{0,40}(apk|приложен|файл|anydesk|teamviewer)/i.test(t);
+  if(f.entered){level="critical";signals.push("Ты уже ввёл(а) данные на странице или запустил(а) файл по ссылке.");actions.push("Если вводились банковские данные или код — немедленно свяжись с банком по официальному каналу.","С безопасного устройства смени пароль затронутого аккаунта и заверши неизвестные сеансы.","Если скачан файл или установлено приложение, не запускай его; отключи устройство от сети при подозрении на удалённый доступ и обратись к специалисту.","Сохрани сообщение, адрес отправителя и скриншоты.");urgent="Не продолжай взаимодействие с этой страницей или отправителем.";}
+  else if(danger||install){level="high";signals.push(danger?"Сообщение связано с запросом секретных данных или кодов.":"Предлагают скачать файл или установить приложение из сообщения.");actions.push("Не вводи пароль, код, PIN, CVV/CVC и данные карты.","Не скачивай и не устанавливай предложенные файлы или приложения.","Самостоятельно найди официальный сайт или открой приложение организации.","Если данные уже переданы, свяжись с банком или сервисом по официальному каналу.");urgent="Код подтверждения нельзя сообщать отправителю сообщения.";}
+  else if(f.urgent||f.unexpected||f.opened||/(срочно|немедленно|штраф|блокировк|доставк|посылк)/i.test(t)){level="medium";signals.push("Есть повод проверить отправителя и назначение сообщения независимо.");actions.push("Не нажимай на ссылку повторно и не отвечай отправителю.","Проверь домен посимвольно; не используй ссылку из сообщения для входа.","Открой официальный сайт или приложение самостоятельно.");urgent="Сам факт получения или открытия ссылки не доказывает заражение или мошенничество.";}
+  else {signals.push("По имеющимся сведениям недостаточно признаков для уверенного вывода.");actions.push("Проверь адрес отправителя и домен независимо.","Не вводи секретные данные и не скачивай неожиданные вложения.");urgent="Отсутствие красных флагов не гарантирует безопасность.";}
+ }
+ if(kind==="bank"){
+  // Независимо собираем все признаки: сочетание угроз не должно скрывать одну из них.
+  if(f.debit){level="critical";signals.push("Обнаружено незнакомое списание или несанкционированная операция.");actions.push("Немедленно позвони в банк по номеру на карте или в официальном приложении.","Попроси заблокировать карту/доступ при необходимости, зафиксировать обращение и объяснить порядок оспаривания операции.","Сохрани выписку, уведомления и переписку; при подозрении на хищение обратись в полицию.");}
+  if(f.safe||f.code){if(level!=="critical")level="high";signals.push(f.safe?"Тебя просят перевести деньги на «безопасный счёт». Банк не использует такой перевод как способ защиты средств.":"Запрашивают секретный код, пароль, PIN или CVV/CVC.");actions.push("Не переводи деньги и не подтверждай операцию.","Прерви разговор и сам позвони в банк по официальному номеру.","Если код или данные уже переданы, попроси банк срочно защитить счёт и проверить операции.");}
+  if(f.remote){if(level!=="critical")level="high";signals.push("Есть просьба установить или использовать удалённый доступ к устройству.");actions.push("Не устанавливай программу и не включай демонстрацию экрана.","Если удалённый доступ уже включён, прекрати сеанс; отключи устройство от интернета при подозрении на управление им.","С другого доверенного устройства свяжись с банком и проверь операции.");}
+  if(f.unexpected||f.return){if(level!=="critical")level="high";signals.push("Неожиданный перевод или просьба вернуть деньги на другие реквизиты требуют проверки через банк.");actions.push("Не отправляй деньги самостоятельно на реквизиты из сообщения.","Свяжись с банком через официальное приложение или номер и сообщи о поступлении.","Попроси провести проверку и оформить возврат только по процедуре банка; сохрани переписку.");}
+  if(!signals.length){signals.push("Не отмечено явных признаков опасной банковской операции.");actions.push("Проверяй операции только в официальном приложении банка.","Не сообщай коды, PIN, CVV/CVC и пароль.","При неожиданном поступлении денег не возвращай их по просьбе незнакомца — сначала свяжись с банком.");}
+  urgent=level==="critical"?"Если уже произошло списание, сначала свяжись с банком по официальному каналу. Не жди ответа отправителя сообщения.":"Не используй свою карту для транзита чужих денег и не предоставляй посторонним удалённый доступ.";
+ }
+ if(kind==="emergency"){
+  if(f.money){level="critical";signals.push("Деньги уже списались или были переведены.");actions.push("Немедленно свяжись с банком по официальному номеру; попроси зафиксировать обращение и проверить возможность остановки или оспаривания операции.","Заблокируй карту/доступ, если банк рекомендует или данные скомпрометированы.","Сохрани чеки, переписку, реквизиты и время событий; подай заявление в полицию.");}
+  if(f.code){level="critical";signals.push("Переданы секретные данные или код подтверждения.");actions.push("Срочно позвони в банк/сервис, которому принадлежит код, по официальному каналу.","Смени пароль с доверенного устройства и заверши все неизвестные сеансы.","Не сообщай новые коды и не подтверждай неизвестные операции.");}
+  if(f.remote){level="critical";signals.push("Установлена программа удалённого доступа.");actions.push("Отключи устройство от интернета и прекрати удалённое подключение.","Не открывай банковские приложения на потенциально скомпрометированном устройстве.","С другого доверенного устройства свяжись с банком, смени пароли и обратись к специалисту для проверки устройства.");}
+  if(f.account){level="high";signals.push("Потерян доступ к аккаунту.");actions.push("Запусти восстановление только через официальный сайт или приложение.","Защити привязанную почту и номер телефона, смени повторно используемые пароли.","После восстановления заверши неизвестные сеансы и включи двухфакторную защиту.");}
+  if(f.docs){if(level==="low")level="medium";signals.push("Переданы документы или персональные данные.");actions.push("Сохрани сведения о том, кому и когда отправлены документы.","Свяжись с организацией, чьи данные могли быть использованы, если заметишь попытки оформления услуг без твоего согласия.","Остерегайся последующих звонков и сообщений с использованием этих сведений.");}
+  if(f.threat){if(level==="low")level="high";signals.push("Есть угрозы или шантаж.");actions.push("Не отправляй деньги и дополнительные материалы под давлением.","Сохрани сообщения, профили, ссылки и время контактов.","Обратись в полицию; при непосредственной физической опасности — в местную экстренную службу.");}
+  if(!signals.length){signals.push("Не отмечено конкретных последствий.");actions.push("Прекрати контакт с подозрительным лицом.","Не сообщай коды, пароли и данные карты.","Если появятся списания, передача кодов или угрозы — вернись в этот раздел и действуй по инструкции.");}
+  urgent="Не плати посредникам, обещающим гарантированный возврат денег. Сначала используй официальные каналы банка, сервиса и правоохранительных органов.";
+ }
+ return {level,signals,actions,urgent};
+}
+function analyzeSpecial(kind){
+ const cfg={links:{text:"linksStory",result:"linksResult",ids:{unexpected:"linkUnexpected",urgent:"linkUrgent",credentials:"linkCredentials",download:"linkDownload",opened:"linkOpened",entered:"linkEntered"}},bank:{text:"bankStory",result:"bankResult",ids:{unexpected:"bankUnexpected",return:"bankReturn",safe:"bankSafe",code:"bankCode",debit:"bankDebit",remote:"bankRemote"}},emergency:{text:null,result:"emergencyResult",ids:{money:"emMoney",code:"emCode",remote:"emRemote",docs:"emDocs",account:"emAccount",threat:"emThreat"}}}[kind];
+ const f={};Object.entries(cfg.ids).forEach(([k,id])=>f[k]=$(id).checked);const text=cfg.text?$(cfg.text).value:"";
+ const r=specialAssessment(kind,text,f),el=$(cfg.result);el.style.display="block";el.className="special-result "+(r.level==="critical"||r.level==="high"?"danger":r.level==="low"?"safe":"");
+ const names={critical:"Критическая ситуация",high:"Высокий риск",medium:"Нужна осторожность",low:"Недостаточно данных"};
+ el.replaceChildren();const h=document.createElement("h2");h.textContent=names[r.level];el.append(h);const sh=document.createElement("b");sh.textContent="Что настораживает";el.append(sh);const ul=document.createElement("ul");r.signals.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.append(li)});el.append(ul);const ah=document.createElement("b");ah.textContent="Что делать";el.append(ah);const ol=document.createElement("ol");r.actions.forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.append(li)});el.append(ol);const n=document.createElement("p");n.className="notice";n.textContent=r.urgent;el.append(n);
+}
+function clearSpecial(kind){const ids={links:["linkUnexpected","linkUrgent","linkCredentials","linkDownload","linkOpened","linkEntered"],bank:["bankUnexpected","bankReturn","bankSafe","bankCode","bankDebit","bankRemote"],emergency:["emMoney","emCode","emRemote","emDocs","emAccount","emThreat"]}[kind];ids.forEach(id=>$(id).checked=false);const text={links:"linksStory",bank:"bankStory"}[kind];if(text)$(text).value="";const result={links:"linksResult",bank:"bankResult",emergency:"emergencyResult"}[kind];$(result).style.display="none";}
+
+</script>
+<script>
+(function(){
+ const btn=document.getElementById("downloadReport");
+ if(btn)btn.addEventListener("click",function(){
+  const r=window.antiobmanLastReport;if(!r)return;
+  const lines=["АНТИОБМАН — отчёт автоматической проверки","Дата: "+r.date,"Результат: "+r.passed+" из "+r.total,"", "НЕПРОЙДЕННЫЕ ТЕСТЫ:", ...(r.failed.length?r.failed.map(x=>"- "+x.name+" | получено: "+x.actual+" | ожидалось: "+x.expected):["Нет"]),"", "ПОЛНЫЙ СПИСОК:",...r.results.map(x=>(x.ok?"PASS":"FAIL")+" | "+x.name+" | получено: "+x.actual+" | ожидалось: "+x.expected)];
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="antiobman_test_report_v2_17.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ if(new URLSearchParams(location.search).has("autotest")){
+  openModule("tests");
+  runDiagnosticTests();
+  const mobile=window.matchMedia("(max-width: 600px)").matches;
+  const checks=[{name:"Viewport определяется корректно",ok:window.innerWidth>0},{name:"Мобильный режим применён при узком экране",ok:!mobile||getComputedStyle(document.querySelector(".menu-grid")).gridTemplateColumns.split(" ").length===1},{name:"Форма не шире окна на мобильном экране",ok:!mobile||document.querySelector("main").scrollWidth<=window.innerWidth+2}];
+  const list=document.getElementById("testResults");checks.forEach(c=>{const li=document.createElement("li");li.textContent=(c.ok?"✓ ":"✕ ")+"UI: "+c.name;li.style.color=c.ok?"#18794e":"#a51d17";list.append(li)});
+  const summary=document.getElementById("testSummary");summary.textContent+=" Дополнительные UI-проверки: "+checks.filter(c=>c.ok).length+" из "+checks.length+".";
+  document.documentElement.setAttribute("data-autotest",checks.every(c=>c.ok)&&window.antiobmanLastReport&&window.antiobmanLastReport.passed===window.antiobmanLastReport.total?"pass":"fail");
+ }
+})();
+</script>
+</body></html>
